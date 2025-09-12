@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
@@ -92,7 +92,9 @@ class GiromilanoLineSensor(CoordinatorEntity, SensorEntity):
         self._attr_name = f"ATM {stop_description} {line_code}"
         self._attr_unique_id = f"{entry.entry_id}_{line_code}"
         self._attr_attribution = ATTRIBUTION
-        self._attr_state_class = SensorStateClass.MEASUREMENT
+        
+        # Remove state_class since this is a string-based sensor, not a numeric measurement
+        # self._attr_state_class = SensorStateClass.MEASUREMENT  <- Remove this line
         
         # Set device info
         self._attr_device_info = DeviceInfo(

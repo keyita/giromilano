@@ -5,11 +5,13 @@ import logging
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import Platform, CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.entity_registry import async_get as async_get_entity_registry
+from homeassistant.components import zone
 from homeassistant.components.zone import DOMAIN as ZONE_DOMAIN
+import homeassistant.helpers.config_validation as cv
 
 from .const import (
     CONF_COOKIE,
@@ -37,9 +39,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Initialize client
     client = GiromilanoClient(hass, cookie)
     
-    # Create update coordinator
-    scan_interval = entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-    
     # Create coordinator for this entry
     coordinator = GiromilanoUpdateCoordinator(
         hass,
@@ -60,7 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Forward to sensor platform
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     
-    # If configured, create zone using the zone service
+    # If configured, create zone using configuration.yaml-like approach
     if entry.data.get(CONF_CREATE_ZONE, False):
         stop_data = coordinator.data
         if stop_data and "stop_info" in stop_data:
@@ -70,29 +69,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 stop_description = entry.data.get(CONF_STOP_DESCRIPTION, "Unknown Stop")
                 stop_id = entry.data.get(CONF_STOP_CUSTOMER_CODE, "unknown")
                 
-                # Create zone using the zone service
-                zone_data = {
-                    "name": f"ATM {stop_description}",
-                    "latitude": location.get("lat"),
-                    "longitude": location.get("lon"),
-                    "radius": 100,
-                    "icon": "mdi:bus-stop",
-                    "passive": False
-                }
+                # Create unique ID for the zone
+                zone_id = f"atm_{stop_id}"
+                friendly_name = f"ATM {stop_description} [{stop_id}]"
                 
-                # Generate a unique ID for the zone
-                zone_unique_id = f"{DOMAIN}_{stop_id}_zone"
-                
-                # Call service to create zone
-                service_data = dict(zone_data)
-                
+                # Manual zone configuration
                 try:
-                    await hass.services.async_call(
-                        ZONE_DOMAIN, 
-                        "create", 
-                        service_data,
-                        blocking=True
+                    zone_config = {
+                        "name": friendly_name,
+                        CONF_LATITUDE: location.get("lat"),
+                        CONF_LONGITUDE: location.get("lon"),
+                        "radius": 5,
+                        "icon": "mdi:bus-stop",
+                        "passive": False
+                    }
+                    
+                    # Add the zone entity directly to HA configuration
+                    hass.states.async_set(
+                        f"zone.{zone_id}",
+                        "zoning",
+                        zone_config
                     )
+                    
                     _LOGGER.debug("Created zone for stop %s", stop_description)
                 except Exception as e:
                     _LOGGER.error("Failed to create zone: %s", e)
@@ -143,22 +141,53 @@ class GiromilanoUpdateCoordinator(DataUpdateCoordinator):
             update_interval=update_interval,
         )
 
+    def _is_entity_active(self, entity_id):
+        """Check if an entity is in an active state considering various entity types."""
+        if not entity_id:
+            return True  # No control entity specified means always active
+            
+        state = self.hass.states.get(entity_id)
+        if not state:
+            _LOGGER.warning("Control entity %s not found", entity_id)
+            return True  # If entity doesn't exist, default to active
+            
+        # Get the domain to determine entity type
+        domain = entity_id.split('.')[0] if '.' in entity_id else None
+        
+        # Check based on entity type
+        if domain == 'input_boolean' or domain == 'switch' or domain == 'binary_sensor':
+            # Simple on/off entities
+            return state.state.lower() in ('on', 'true')
+        elif domain == 'device_tracker' or domain == 'person':
+            # Location-based entities
+            return state.state.lower() == 'home'
+        elif domain == 'input_number' or domain == 'number' or domain == 'sensor':
+            # Try to interpret as numeric value (threshold of 0 means active if > 0)
+            try:
+                return float(state.state) > 0
+            except (ValueError, TypeError):
+                # Not a number, check if it's one of the standard active terms
+                return state.state.lower() in ('on', 'true', 'home', 'active', 'enabled')
+        elif domain == 'input_select' or domain == 'select':
+            # For select entities, check if value indicates active state
+            active_options = ['on', 'true', 'enabled', 'active', 'home']
+            return state.state.lower() in active_options
+        else:
+            # Default fallback for unknown entity types
+            return state.state.lower() in ('on', 'true', 'home', 'active', 'enabled')
+
     async def _async_update_data(self):
-        """Update data via API."""
-        # Check if updates are enabled
-        if self.enable_update_entity:
-            state = self.hass.states.get(self.enable_update_entity)
-            if state and state.state.lower() not in ("on", "true", "home"):
-                _LOGGER.debug("Updates disabled by entity %s", self.enable_update_entity)
-                return self.data if self.data else {}
+        """Update data via API with improved entity state handling."""
+        # Check if updates are enabled via control entity
+        if not self._is_entity_active(self.enable_update_entity):
+            _LOGGER.debug("Updates disabled by entity %s", self.enable_update_entity)
+            return self.data if self.data else {}
         
         # Determine scan interval (fast or regular)
         current_interval = self.scan_interval
-        if self.enable_fast_update_entity:
-            state = self.hass.states.get(self.enable_fast_update_entity)
-            if state and state.state.lower() in ("on", "true", "home"):
-                current_interval = self.fast_scan_interval
-                _LOGGER.debug("Using fast scan interval: %s seconds", current_interval)
+        if self._is_entity_active(self.enable_fast_update_entity):
+            current_interval = self.fast_scan_interval
+            _LOGGER.debug("Using fast scan interval: %s seconds", current_interval)
         
         # Update coordinator interval if needed
         if self.update_interval != timedelta(seconds=current_interval):

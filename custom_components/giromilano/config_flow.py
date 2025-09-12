@@ -37,7 +37,7 @@ async def validate_cookie(hass: HomeAssistant, cookie: str) -> bool:
     """Validate the cookie by making a test API call."""
     client = GiromilanoClient(hass, cookie)
     try:
-        results = await client.search_stops("test")
+        await client.search_stops("test")
         await client.close()
         return True
     except Exception as error:
@@ -137,7 +137,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         for stop in self.stops:
             # Format lines into a readable string
             lines = ", ".join(stop.get("lines", []))
-            label = f"{stop['description']} - {stop['address']} ({lines})"
+            label = f"{stop['description']} - {stop['address']} - [{stop['customerCode']}] ({lines})"
             stop_options[stop["customerCode"]] = label
         
         return self.async_show_form(
@@ -157,7 +157,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             # Create entry with all collected data
             return self.async_create_entry(
-                title=self.selected_stop["description"],
+                title=f"{self.selected_stop["description"]} - ({self.selected_stop["customerCode"]})",
                 data={
                     CONF_COOKIE: self.cookie,
                     CONF_STOP_CUSTOMER_CODE: self.selected_stop["customerCode"],
@@ -173,15 +173,29 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 },
             )
         
-        # Get available line options for this stop
-        line_options = self.selected_stop.get("lines", [])
-        
+        # Get line data for this stop to display descriptions
+        line_options = {}
+        client = GiromilanoClient(self.hass, self.cookie)
+        try:
+            # Get detailed stop data to access line descriptions
+            stop_data = await client.get_stop_data(self.selected_stop["customerCode"])
+            await client.close()
+            
+            # Create line options with code and description
+            for line in stop_data.get("lines", []):
+                line_code = line.get("line_code", "")
+                line_desc = line.get("line_description", "")
+                if line_code:
+                    line_options[line_code] = f"{line_code} - {line_desc}"
+        except Exception as error:
+            _LOGGER.error("Error getting line descriptions: %s", error)
+            # Fallback to just using line codes if we can't get descriptions
+            line_options = {line: line for line in self.selected_stop.get("lines", [])}
+            
         return self.async_show_form(
             step_id="options",
             data_schema=vol.Schema({
-                vol.Optional(CONF_LINE_WHITELIST, default=[]): cv.multi_select(
-                    {line: line for line in line_options}
-                ),
+                vol.Optional(CONF_LINE_WHITELIST, default=[]): cv.multi_select(line_options),
                 vol.Optional(CONF_CREATE_ZONE, default=False): bool,
                 vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): int,
                 vol.Optional(CONF_FAST_SCAN_INTERVAL, default=DEFAULT_FAST_SCAN_INTERVAL): int,
@@ -200,10 +214,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class OptionsFlow(config_entries.OptionsFlow):
     """Handle options."""
-
-    def __init__(self, config_entry):
-        """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""

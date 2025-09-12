@@ -113,10 +113,6 @@ logger:
     custom_components.giromilano: debug
 ```
 
-### API Access Reliability
-
-This integration uses browser-like request headers to improve reliability when accessing the ATM API. This helps prevent request blocking and ensures compatibility with the service.
-
 ### Common Errors
 
 #### "Config flow could not be loaded: {"message":"Invalid handler specified"}"
