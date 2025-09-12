@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Enter Cookie Token",
+        "description": "Enter the cookie token required for API authentication. You can get this from your browser while visiting the GiroMilano website.",
+        "data": {
+          "cookie": "Cookie Token"
+        }
+      },
+      "search": {
+        "title": "Search for Stops",
+        "description": "Enter a stop name or address to search for.",
+        "data": {
+          "query": "Search Query"
+        }
+      },
+      "select_stop": {
+        "title": "Select Stop",
+        "description": "Choose a stop from the search results.",
+        "data": {
+          "customer_code": "Stop"
+        }
+      },
+      "options": {
+        "title": "Configure Stop Options",
+        "description": "Configure additional options for this stop.",
+        "data": {
+          "line_whitelist": "Line Whitelist (leave empty to include all lines)",
+          "create_zone": "Create Zone Entity",
+          "scan_interval": "Scan Interval (seconds)",
+          "fast_scan_interval": "Fast Scan Interval (seconds)",
+          "enable_update_entity": "Entity ID to enable/disable updates",
+          "enable_fast_update_entity": "Entity ID to enable/disable fast updates"
+        }
+      }
+    },
+    "error": {
+      "invalid_cookie": "Invalid cookie token",
+      "search_error": "Error searching for stops",
+      "no_stops_found": "No stops found for the search query",
+      "invalid_stop": "Invalid stop selection"
+    },
+    "abort": {
+      "already_configured": "This stop is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "line_sensor": {
+        "name": "Line Status",
+        "state_attributes": {
+          "line_code": "Line Code",
+          "line_description": "Line Description",
+          "direction": "Direction",
+          "wait_message": "Wait Message",
+          "traffic_bulletins": "Traffic Bulletins",
+          "journey_pattern_id": "Journey Pattern ID"
+        }
+      }
+    }
+  }
+}

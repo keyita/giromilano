@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inserisci Token Cookie",
+        "description": "Inserisci il token cookie richiesto per l'autenticazione API. Puoi ottenerlo dal tuo browser mentre visiti il sito GiroMilano.",
+        "data": {
+          "cookie": "Token Cookie"
+        }
+      },
+      "search": {
+        "title": "Cerca Fermate",
+        "description": "Inserisci un nome di fermata o un indirizzo da cercare.",
+        "data": {
+          "query": "Query di Ricerca"
+        }
+      },
+      "select_stop": {
+        "title": "Seleziona Fermata",
+        "description": "Scegli una fermata dai risultati della ricerca.",
+        "data": {
+          "customer_code": "Fermata"
+        }
+      },
+      "options": {
+        "title": "Configura Opzioni Fermata",
+        "description": "Configura opzioni aggiuntive per questa fermata.",
+        "data": {
+          "line_whitelist": "Lista consentita linee (lascia vuoto per includere tutte le linee)",
+          "create_zone": "Crea Entità Zona",
+          "scan_interval": "Intervallo di Scansione (secondi)",
+          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)",
+          "enable_update_entity": "ID Entità per abilitare/disabilitare aggiornamenti",
+          "enable_fast_update_entity": "ID Entità per abilitare/disabilitare aggiornamenti rapidi"
+        }
+      }
+    },
+    "error": {
+      "invalid_cookie": "Token cookie non valido",
+      "search_error": "Errore nella ricerca delle fermate",
+      "no_stops_found": "Nessuna fermata trovata per la query di ricerca",
+      "invalid_stop": "Selezione fermata non valida"
+    },
+    "abort": {
+      "already_configured": "Questa fermata è già configurata"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "line_sensor": {
+        "name": "Stato Linea",
+        "state_attributes": {
+          "line_code": "Codice Linea",
+          "line_description": "Descrizione Linea",
+          "direction": "Direzione",
+          "wait_message": "Messaggio di Attesa",
+          "traffic_bulletins": "Bollettini del Traffico",
+          "journey_pattern_id": "ID Pattern di Viaggio"
+        }
+      }
+    }
+  }
+}

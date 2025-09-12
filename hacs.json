@@ -1,0 +1,8 @@
+{
+  "name": "GiroMilano ATM",
+  "render_readme": true,
+  "content_in_root": false,
+  "domains": ["sensor", "zone"],
+  "homeassistant": "2023.8.0",
+  "iot_class": "cloud_polling"
+}

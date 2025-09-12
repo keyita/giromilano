@@ -1,0 +1,75 @@
+blueprint:
+  name: ATM GiroMilano Fast Update on Proximity
+  description: Toggle fast update for ATM GiroMilano based on proximity to a zone
+  domain: automation
+  source_url: https://github.com/keyita/giromilano
+  input:
+    person_entity:
+      name: Person
+      description: The person entity to track
+      selector:
+        entity:
+          domain: person
+    proximity_zone:
+      name: Zone
+      description: The zone to monitor proximity to
+      selector:
+        entity:
+          domain: zone
+    proximity_distance:
+      name: Proximity distance
+      description: Distance in meters to activate fast updates
+      default: 500
+      selector:
+        number:
+          min: 100
+          max: 2000
+          unit_of_measurement: m
+          mode: slider
+          step: 100
+    helper_entity:
+      name: Helper Entity
+      description: Helper entity to control fast update (should be set in the integration config)
+      selector:
+        entity:
+          domain: input_boolean
+  
+trigger:
+  - platform: state
+    entity_id: !input person_entity
+
+condition: []
+
+action:
+  - variables:
+      proximity_distance: !input proximity_distance
+      zone_entity: !input proximity_zone
+      person_entity: !input person_entity
+      helper_entity: !input helper_entity
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >
+              {% set zone_lat = state_attr(zone_entity, 'latitude') %}
+              {% set zone_lon = state_attr(zone_entity, 'longitude') %}
+              {% set person_lat = state_attr(person_entity, 'latitude') %}
+              {% set person_lon = state_attr(person_entity, 'longitude') %}
+              
+              {% if zone_lat and zone_lon and person_lat and person_lon %}
+                {% set distance = distance(zone_lat, zone_lon, person_lat, person_lon) * 1000 %}
+                {{ distance < proximity_distance }}
+              {% else %}
+                false
+              {% endif %}
+        sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: !input helper_entity
+          - service: persistent_notification.create
+            data:
+              message: "Fast updates activated for GiroMilano: {{ person_entity }} is near {{ zone_entity }}"
+              title: "GiroMilano Fast Update"
+    default:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: !input helper_entity

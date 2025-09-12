@@ -1,0 +1,9 @@
+refresh_stop:
+  description: Force refresh data for a specific ATM stop
+  fields:
+    stop_id:
+      description: The stop ID to refresh (entity_id without the sensor. prefix)
+      example: "atm_duomo_12"
+      required: true
+      selector:
+        text:
