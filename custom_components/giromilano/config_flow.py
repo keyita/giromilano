@@ -170,8 +170,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     CONF_CREATE_ZONE: user_input.get(CONF_CREATE_ZONE, False),
                     CONF_SCAN_INTERVAL: user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
                     CONF_FAST_SCAN_INTERVAL: user_input.get(CONF_FAST_SCAN_INTERVAL, DEFAULT_FAST_SCAN_INTERVAL),
-                    CONF_ENABLE_UPDATE_ENTITY: user_input.get(CONF_ENABLE_UPDATE_ENTITY, ""),
-                    CONF_ENABLE_FAST_UPDATE_ENTITY: user_input.get(CONF_ENABLE_FAST_UPDATE_ENTITY, ""),
+                    CONF_ENABLE_UPDATE_ENTITY: True,
+                    CONF_ENABLE_FAST_UPDATE_ENTITY: False,
                 },
             )
         
@@ -201,8 +201,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_CREATE_ZONE, default=False): bool,
                 vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): int,
                 vol.Optional(CONF_FAST_SCAN_INTERVAL, default=DEFAULT_FAST_SCAN_INTERVAL): int,
-                vol.Optional(CONF_ENABLE_UPDATE_ENTITY): str,
-                vol.Optional(CONF_ENABLE_FAST_UPDATE_ENTITY): str,
             }),
             errors=errors,
         )
@@ -236,15 +234,7 @@ class OptionsFlow(config_entries.OptionsFlow):
             vol.Optional(
                 CONF_FAST_SCAN_INTERVAL,
                 default=self.config_entry.data.get(CONF_FAST_SCAN_INTERVAL, DEFAULT_FAST_SCAN_INTERVAL),
-            ): int,
-            vol.Optional(
-                CONF_ENABLE_UPDATE_ENTITY,
-                default=self.config_entry.data.get(CONF_ENABLE_UPDATE_ENTITY, ""),
-            ): str,
-            vol.Optional(
-                CONF_ENABLE_FAST_UPDATE_ENTITY,
-                default=self.config_entry.data.get(CONF_ENABLE_FAST_UPDATE_ENTITY, ""),
-            ): str,
+            ): int
         }
 
         return self.async_show_form(step_id="init", data_schema=vol.Schema(options))

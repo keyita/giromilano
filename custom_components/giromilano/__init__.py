@@ -28,7 +28,7 @@ from .const import (
 )
 from .client import GiromilanoClient
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.ZONE]
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -56,9 +56,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Initial data fetch
     _LOGGER.debug("First refresh for %s", entry.entry_id)
     await coordinator.async_config_entry_first_refresh()
-    
-    # Forward to sensor platform
+
+    # Forward to platform setups (sensors and optionally zone)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Create control entities (input_boolean helpers) for this stop
+    stop_id = entry.data.get(CONF_STOP_CUSTOMER_CODE, "unknown")
+    stop_description = entry.data.get(CONF_STOP_DESCRIPTION, "Unknown Stop")
     
     # If configured, create zone using configuration.yaml-like approach
     if entry.data.get(CONF_CREATE_ZONE, False):
@@ -95,10 +99,67 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     
                     _LOGGER.debug("Created zone for stop %s", stop_description)
                 except Exception as e:
-                    _LOGGER.error("Failed to create zone: %s", e)
-    
-    return True
+                    _LOGGER.error("Failed to create zone (may already exist): %s", e)
 
+    # Create enable_update input_boolean
+    enable_update_object_id = f"giromilano_{stop_id}_enable_update"
+    enable_update_entity_id = f"input_boolean.{enable_update_object_id}"
+    try:
+        await hass.services.async_call(
+            "input_boolean",
+            "create",
+            {
+                "object_id": enable_update_object_id,
+                "name": f"GiroMilano {stop_description} - Enable Update",
+                "initial": True,
+                "icon": "mdi:refresh",
+            },
+            blocking=True,
+        )
+        _LOGGER.debug("Created enable_update entity: %s", enable_update_entity_id)
+    except Exception as e:
+        _LOGGER.debug("Could not create enable_update entity (may already exist): %s", e)
+
+    # Create enable_fast_update input_boolean
+    enable_fast_update_object_id = f"giromilano_{stop_id}_enable_fast_update"
+    enable_fast_update_entity_id = f"input_boolean.{enable_fast_update_object_id}"
+    try:
+        await hass.services.async_call(
+            "input_boolean",
+            "create",
+            {
+                "object_id": enable_fast_update_object_id,
+                "name": f"GiroMilano {stop_description} - Enable Fast Update",
+                "initial": False,
+                "icon": "mdi:fast-forward",
+            },
+            blocking=True,
+        )
+        _LOGGER.debug("Created enable_fast_update entity: %s", enable_fast_update_entity_id)
+    except Exception as e:
+        _LOGGER.debug("Could not create enable_fast_update entity (may already exist): %s", e)
+
+    # Update entry data with entity IDs if not already set.
+    new_data = dict(entry.data)
+    changed = False
+
+    if not new_data.get(CONF_ENABLE_UPDATE_ENTITY):
+        new_data[CONF_ENABLE_UPDATE_ENTITY] = enable_update_entity_id
+        changed = True
+
+    if not new_data.get(CONF_ENABLE_FAST_UPDATE_ENTITY):
+        new_data[CONF_ENABLE_FAST_UPDATE_ENTITY] = enable_fast_update_entity_id
+        changed = True
+
+    if changed:
+        hass.config_entries.async_update_entry(entry, data=new_data)
+
+    # Ensure coordinator knows about the control entities (in case they were
+    # created/added to the entry above after the coordinator was instantiated).
+    coordinator.enable_update_entity = new_data.get(CONF_ENABLE_UPDATE_ENTITY)
+    coordinator.enable_fast_update_entity = new_data.get(CONF_ENABLE_FAST_UPDATE_ENTITY)
+
+    return True
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
@@ -109,6 +170,24 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         client = hass.data[DOMAIN][entry.entry_id]["client"]
         await client.close()
         hass.data[DOMAIN].pop(entry.entry_id)
+
+        # If we created a zone for this entry, remove it from the entity registry
+        if entry.data.get(CONF_CREATE_ZONE, False):
+            try:
+                registry = async_get_entity_registry(hass)
+                entity_id = registry.async_get_entity_id(ZONE_DOMAIN, DOMAIN, f"{entry.entry_id}_zone")
+                if entity_id:
+                    try:
+                        await registry.async_remove(entity_id)
+                    except Exception as e:
+                        _LOGGER.debug("Failed to remove zone entity from registry: %s", e)
+                    # Also remove any lingering state
+                    try:
+                        hass.states.async_remove(entity_id)
+                    except Exception:
+                        pass
+            except Exception as e:
+                _LOGGER.debug("Error while cleaning up zone entity: %s", e)
     
     return unload_ok
 
