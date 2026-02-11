@@ -54,6 +54,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     }
     
     # Initial data fetch
+    _LOGGER.debug("First refresh for %s", entry.entry_id)
     await coordinator.async_config_entry_first_refresh()
     
     # Forward to sensor platform
@@ -68,9 +69,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 location = stop_info["location"]
                 stop_description = entry.data.get(CONF_STOP_DESCRIPTION, "Unknown Stop")
                 stop_id = entry.data.get(CONF_STOP_CUSTOMER_CODE, "unknown")
+                stop_code = entry.data.get("code", "")  # Get the stop code
                 
-                # Create unique ID for the zone
-                zone_id = f"atm_{stop_id}"
+                # Create unique ID for the zone using code if available
+                zone_id = f"atm_{stop_code}_{stop_id}"
                 friendly_name = f"ATM {stop_description} [{stop_id}]"
                 
                 # Manual zone configuration

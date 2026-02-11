@@ -14,6 +14,7 @@ CONF_SCAN_INTERVAL = "scan_interval"
 CONF_FAST_SCAN_INTERVAL = "fast_scan_interval"
 CONF_ENABLE_UPDATE_ENTITY = "enable_update_entity"
 CONF_ENABLE_FAST_UPDATE_ENTITY = "enable_fast_update_entity"
+CONF_STOP_CODE = "code"  # Add this constant
 
 # Defaults
 DEFAULT_SCAN_INTERVAL = 300  # 5 minutes
