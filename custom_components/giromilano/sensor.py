@@ -19,6 +19,7 @@ from .const import (
     ATTR_TRAFFIC_BULLETINS,
     ATTR_WAIT_MESSAGE,
     CONF_LINE_WHITELIST,
+    CONF_STOP_CUSTOMER_CODE,
     CONF_STOP_DESCRIPTION,
     DOMAIN,
     ATTRIBUTION,
@@ -88,9 +89,10 @@ class GiromilanoLineSensor(CoordinatorEntity, SensorEntity):
         self._line_data = line_data
         
         stop_description = entry.data[CONF_STOP_DESCRIPTION]
+        stop_code = entry.data[CONF_STOP_CUSTOMER_CODE]
         
-        self._attr_name = f"ATM {stop_description} {line_code}"
-        self._attr_unique_id = f"{entry.entry_id}_{line_code}"
+        self._attr_name = f"ATM {stop_description} ({stop_code}) - {line_code}"
+        self._attr_unique_id = f"{entry.entry_id}_{stop_code}_{line_code}"
         self._attr_attribution = ATTRIBUTION
         
         # Remove state_class since this is a string-based sensor, not a numeric measurement
@@ -99,7 +101,7 @@ class GiromilanoLineSensor(CoordinatorEntity, SensorEntity):
         # Set device info
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=f"ATM {stop_description}",
+            name=f"ATM {stop_description} [{stop_code}]",
             manufacturer="ATM Milano",
             model="GiroMilano",
         )
