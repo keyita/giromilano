@@ -1,7 +1,12 @@
 """Constants for the GiroMilano ATM integration."""
 
+
+from logging import Logger, getLogger
+
+LOGGER: Logger = getLogger(__package__)
+
 DOMAIN = "giromilano"
-ATTRIBUTION = "Data provided by ATM Milano"
+ATTRIBUTION = "Data provided by ATM Milano (https://giromilano.atm.it/)"
 
 CONF_COOKIE = "cookie"
 CONF_STOP_CUSTOMER_CODE = "customer_code"
