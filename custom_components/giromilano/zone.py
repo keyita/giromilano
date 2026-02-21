@@ -73,7 +73,7 @@ class GiromilanoZone(Zone):
             name=f"ATM {stop_description}",
             latitude=latitude,
             longitude=longitude,
-            radius=100,  # Default radius in meters
+            radius=5,  # Default radius in meters
             icon="mdi:bus-stop",
         )
         

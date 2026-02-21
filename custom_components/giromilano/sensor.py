@@ -91,12 +91,15 @@ class GiromilanoLineSensor(CoordinatorEntity, SensorEntity):
         stop_description = entry.data[CONF_STOP_DESCRIPTION]
         stop_code = entry.data[CONF_STOP_CUSTOMER_CODE]
         
+        # Use stop code in the name if available
+        self._attr_name = f"ATM {stop_description} {line_code}"
+            
+        # Use stop code in unique_id to avoid collisions
+        self._attr_unique_id = f"{entry.entry_id}"
+            
         self._attr_name = f"ATM {stop_description} ({stop_code}) - {line_code}"
         self._attr_unique_id = f"{entry.entry_id}_{stop_code}_{line_code}"
         self._attr_attribution = ATTRIBUTION
-        
-        # Remove state_class since this is a string-based sensor, not a numeric measurement
-        # self._attr_state_class = SensorStateClass.MEASUREMENT  <- Remove this line
         
         # Set device info
         self._attr_device_info = DeviceInfo(
