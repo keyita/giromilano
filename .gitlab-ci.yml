@@ -1,0 +1,36 @@
+stages:
+  - validate
+  - release
+
+variables:
+  GITLAB_USER: "$CI_REGISTRAR_LOGIN"
+  # GitHub mirror via GitLab CI push only main branch; issues stay on GitHub
+  # GitHub PAT must be stored as CI variable GITHUB_PAT with repo+write:packages scopes
+
+hassfest_validate:
+  stage: validate
+  image: docker://ghcr.io/home-assistant/hassfest:latest
+  script:
+    - pip install --quiet homeassistant-terraform 2>/dev/null || true
+    - pip install --quiet pytest 2>/dev/null || true
+    - hassfest validate custom_components/giromilano
+  only:
+    - main
+    - epic/first_working_integration
+  tags:
+    - docker
+
+github_mirror_main:
+  stage: release
+  image: alpine:latest
+  script:
+    - echo "Push mirror of main → GitHub would go here (requires GITHUB_PAT CI variable)"
+    - |
+      # This job documents the intent: GitLab Push Mirror can be configured in GitLab UI:
+      # Settings → Repository → Push mirrors → Add mirror
+      # URL: https://xoauth2:${GITHUB_PAT}@github.com/keyita/giromilano.git
+      # Mirror refs: main
+      echo "Set up GitLab push mirror in UI to sync main → GitHub"
+  only:
+    - main
+  when: manual
