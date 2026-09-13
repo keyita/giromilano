@@ -1,0 +1,10 @@
+spec_version: '>=0.1'
+project:
+  name: giromilano
+catalogs:
+- id: acds-core
+  source: path:///home/key/.local/share/uv/tools/acds-engine/lib/python3.13/site-packages/acds_catalog
+agents: {}
+workflows: {}
+runtimes:
+- claude-cli
