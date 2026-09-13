@@ -1,5 +1,5 @@
 {
-  "acdsVersion": "0.1.0.post1.dev196+gc12b52610",
+  "acdsVersion": "0.1.0.post1.dev201+g4a770027e",
   "consumed": [
     {
       "id": "acds.agent.architect",
@@ -150,7 +150,7 @@
     "Stop",
     "UserPromptSubmit"
   ],
-  "generatedAt": "2026-09-13T20:22:50+00:00",
+  "generatedAt": "2026-09-13T23:26:36+00:00",
   "generatedBy": "claude-cli@1.0.0",
   "hookScopeUnion": true,
   "permissionUnion": true,

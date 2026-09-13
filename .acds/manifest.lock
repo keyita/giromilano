@@ -4,9 +4,9 @@ entryAgent:
   artifact: acds.agent.orchestrator
   local: orchestrator
 lock:
-  generated_at: '2026-09-13T20:22:50+00:00'
-  generated_by: acds-engine@0.1.0.post1.dev196+gc12b52610
-  resolver_version: 0.1.0.post1.dev196+gc12b52610
+  generated_at: '2026-09-13T23:26:14+00:00'
+  generated_by: acds-engine@0.1.0.post1.dev201+g4a770027e
+  resolver_version: 0.1.0.post1.dev201+g4a770027e
   version: 1
 manifest:
   sha256: e92fd7b9c78a288f2da0a613eb7d8d28f673eca33072d4d664ec7978937e451e
@@ -15,7 +15,7 @@ projections:
   claude-cli:
     acds:
       files:
-      - artifactSha256: sha256:33d1e650a6500f0286c3ad094854995d29877a55c8ae004d938ad2c5d6951b58
+      - artifactSha256: sha256:936b7346a6d131e047d40ab6ac8996c5748136c36e66ec9e7d6b0cec3beae076
         path: .claude/acds-metadata.json
       - artifactSha256: sha256:5abf5fdd78e6e5c1036236614982301fd142a2f388e26fd94191c7ec5f9f58aa
         path: .claude/hooks/_shim.sh
