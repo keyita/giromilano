@@ -1,11 +1,11 @@
 # giromilano — GitLab CI
-# validate + test on all branches; main mirrors to GitHub (server-side push mirror);
-# pushing a tag triggers a release workflow on the GitHub public repo.
+# GitHub gets ONLY main (+ release tags), pushed by the github-sync job below.
+# Tags must be cut from main tip: the tag pipeline moves GitHub main to the
+# tagged commit, then dispatches the release workflow on GitHub.
 
 stages:
   - validate
   - test
-  - release
   - sync
 
 default:
@@ -17,14 +17,21 @@ hassfest:
     name: ghcr.io/home-assistant/hassfest:latest
     entrypoint: [""]
   script:
-    - hassfest --integration custom_components/giromilano
+    - |
+      if [ ! -f custom_components/giromilano/manifest.json ]; then
+        echo "No component on this branch — skipping hassfest"
+        exit 0
+      fi
+      cd /usr/src/homeassistant
+      python3 -m script.hassfest --action validate \
+        --integration-path "${CI_PROJECT_DIR}/custom_components/giromilano"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
 pytest:
   stage: test
-  image: python:3.13-slim
+  image: python:3.11-slim
   variables:
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   cache:
@@ -34,25 +41,38 @@ pytest:
     paths:
       - .cache/pip
   script:
-    - pip install -r requirements.test.txt
-    - pytest
+    - |
+      if [ ! -f requirements.test.txt ]; then
+        echo "No tests on this branch — skipping pytest"
+        exit 0
+      fi
+      pip install -r requirements.test.txt
+      pytest
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
-github-release:
-  stage: release
+github-sync:
+  stage: sync
   image: alpine:3.20
+  variables:
+    GIT_DEPTH: 0
   before_script:
-    - apk add --no-cache curl
+    - apk add --no-cache git curl
   script:
+    - git remote add github "https://keyita:${GITHUB_RELEASE_PAT}@github.com/keyita/${CI_PROJECT_NAME}.git"
+    - git push github "${CI_COMMIT_SHA}:refs/heads/main"
     - |
-      curl -sf -X POST \
-        -H "Accept: application/vnd.github+json" \
-        -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
-        https://api.github.com/repos/keyita/giromilano/dispatches \
-        -d "{\"event_type\":\"gitlab-release\",\"client_payload\":{\"tag\":\"${CI_COMMIT_TAG}\"}}"
+      if [ -n "${CI_COMMIT_TAG}" ]; then
+        git push github "${CI_COMMIT_SHA}:refs/tags/${CI_COMMIT_TAG}"
+        curl -sf -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+          "https://api.github.com/repos/keyita/${CI_PROJECT_NAME}/dispatches" \
+          -d "{\"event_type\":\"gitlab-release\",\"client_payload\":{\"tag\":\"${CI_COMMIT_TAG}\"}}"
+      fi
   rules:
+    - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_TAG
 
 issue-sync:
@@ -64,8 +84,6 @@ issue-sync:
     - |
       # Pull open GitHub issues into GitLab as triage placeholders.
       # Dedup: skip if an issue titled "[gh-N] ..." already exists.
-      # Needs CI variable GITLAB_ISSUE_TOKEN: project token, role Developer,
-      # scope api. GITHUB_RELEASE_PAT provides Issues:read on GitHub.
       GH_ISSUES=$(curl -sf -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
         "https://api.github.com/repos/keyita/giromilano/issues?state=open&per_page=50" \
         | jq '[.[] | select(.pull_request == null)]')
@@ -82,16 +100,11 @@ issue-sync:
           echo "gh-${NUM}: already imported"
           continue
         fi
+        printf -v DESC 'Imported from GitHub: %s\n\nAuthor: %s\n\n---\n\n%s' "${URL}" "${AUTHOR}" "${BODY}"
         curl -sf -X POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" \
           -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
           --data-urlencode "title=[gh-${NUM}] ${TITLE}" \
-          --data-urlencode "description=Imported from GitHub: ${URL}
-
-        Author: ${AUTHOR}
-
-        ---
-
-        ${BODY}" \
+          --data-urlencode "description=${DESC}" \
           --data-urlencode "labels=from-github" > /dev/null \
           && echo "gh-${NUM}: imported" || echo "gh-${NUM}: FAILED"
       done
