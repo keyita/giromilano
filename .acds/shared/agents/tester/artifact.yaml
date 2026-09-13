@@ -1,0 +1,52 @@
+id: acds.agent.tester
+kind: agent
+version: 1.3.0
+owner: acds-core
+title: Tester
+description: 'Verification role; triggers when tests must be written, run, hardened,
+  or diagnosed; keywords: test, verify, coverage, regression, flaky, suite.'
+license: Apache-2.0
+lifecycle: stable
+scope: global
+model: auto
+effort: standard
+contentFile: tester.prompt.md
+composes:
+  behaviours:
+  - acds.behaviour.implementation@^1.0
+  - acds.behaviour.capability-probing@^1.0
+  - acds.behaviour.code-navigation@^1.0
+  - acds.behaviour.context-budget@^1.0
+  steering:
+  - acds.steering.clean-code
+  skills:
+  - acds.skill.debugging-systematically@^1.0
+  - acds.skill.reviewing-deeply
+  - acds.skill.refining-plans
+  - acds.skill.reviewing-two-stage
+  policies:
+  - acds.policy.security
+tools:
+- read
+- write
+- shell
+- grep
+- glob
+- '@sonarqube'
+- '@serena'
+- '@kirograph'
+allowedTools:
+- read
+- grep
+- glob
+- '@sonarqube'
+- '@serena'
+- '@kirograph'
+hooks:
+- acds.hook.stop-cleanup
+requires:
+  capabilities: []
+produces:
+- verification
+consumes:
+- implementation

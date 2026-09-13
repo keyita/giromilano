@@ -1,22 +1,482 @@
+defaults:
+  entryAgentSession: true
+entryAgent:
+  artifact: acds.agent.orchestrator
+  local: orchestrator
 lock:
-  generated_at: '2026-09-12T21:23:37+00:00'
-  generated_by: acds-engine@0.1.0.post1.dev190+g85a2c9566.d20260912
-  resolver_version: 0.1.0.post1.dev190+g85a2c9566.d20260912
+  generated_at: '2026-09-13T20:22:50+00:00'
+  generated_by: acds-engine@0.1.0.post1.dev196+gc12b52610
+  resolver_version: 0.1.0.post1.dev196+gc12b52610
   version: 1
 manifest:
-  sha256: c1049fee6d695d3ac51e9ef6c60830786fa09aa4873b7fb407e433532a237947
+  sha256: e92fd7b9c78a288f2da0a613eb7d8d28f673eca33072d4d664ec7978937e451e
   source: acds.yaml
 projections:
   claude-cli:
     acds:
       files:
-      - artifactSha256: sha256:a8d522f1fe4b6b79e2355a55e17663f581b0d0e50e4bd89065a3eee521252882
+      - artifactSha256: sha256:33d1e650a6500f0286c3ad094854995d29877a55c8ae004d938ad2c5d6951b58
         path: .claude/acds-metadata.json
-      - artifactSha256: sha256:292e0959c6ae0e62539277890d4e702c6ef9483bd62a168408570a7f8cebd948
+      - artifactSha256: sha256:5abf5fdd78e6e5c1036236614982301fd142a2f388e26fd94191c7ec5f9f58aa
+        path: .claude/hooks/_shim.sh
+      - artifactSha256: sha256:595f39f5ee6ac3ca32b748a9388cd85e9765a3077166f863e4d27e9f10d28753
         path: .claude/settings.json
-      - artifactSha256: sha256:7b0f8f5f0abb8bf39973a0580de267cb20b765fa4ac5279ba64bfc0af1bd5bdb
+      - artifactSha256: sha256:2e0f435594999377c9272b6341e1157d2234ac4f6365ae3e1cbef6541b8bffb6
+        path: .mcp.json
+      - artifactSha256: sha256:15f11496725786a17a5001ff59196806c79a35bac21a99a00f5d2b5412904398
         path: CLAUDE.md
-resolved: {}
+    agent.architect.md:
+      files:
+      - artifactSha256: sha256:cb899b27b90987478c134704e34087b23b05e076399410ef5b42bfa1f05884d9
+        path: .claude/agents/architect.md
+    agent.backend.md:
+      files:
+      - artifactSha256: sha256:64632b95e7b002c887293f7757972b154e1249242672e23f596784c43a4210f1
+        path: .claude/agents/backend.md
+    agent.feature-development.md:
+      files:
+      - artifactSha256: sha256:e4e910e2570ea2e42f30d5e79e2a894f58500d406e5d3d0e4d92c7c88eb18aa4
+        path: .claude/agents/feature-development.md
+    agent.orchestrator.md:
+      files:
+      - artifactSha256: sha256:666b9ebbe15fa44ccc277a7016de575ad4c46a7261bc344c1603149769b1fa04
+        path: .claude/agents/orchestrator.md
+    agent.plan-then-execute.md:
+      files:
+      - artifactSha256: sha256:b0e2fec9063fa1172a27e4212ed72c9a0d4615edddea4ab89f3f14143de462ca
+        path: .claude/agents/plan-then-execute.md
+    agent.tester.md:
+      files:
+      - artifactSha256: sha256:177d20146ede14d51ae099ff8b82cdee98cc20d976f87382094105788e14d156
+        path: .claude/agents/tester.md
+    hook.pre-tool-use-gate:
+      files:
+      - artifactSha256: sha256:87027a2eeff305522d87ae8e410f2cbf759b2ffa16938d25f09ddfdf373f00d2
+        path: .claude/hooks/pre-tool-use-gate/artifact.yaml
+      - artifactSha256: sha256:caf24174e0ded8558cf6f7abbf3a18aae43388bda7284f305f1da6c206639131
+        path: .claude/hooks/pre-tool-use-gate/hook.yaml
+      - artifactSha256: sha256:b470b87aa123e64278ba6ca758327dfeca3b1ad74ffb5b788dd4316595bdfc02
+        path: .claude/hooks/pre-tool-use-gate/run.sh
+    hook.stop-cleanup:
+      files:
+      - artifactSha256: sha256:e28709f11d8069ed247e456f9cf6e70ea8d7dab502a46c3ba117f2c29d340fb7
+        path: .claude/hooks/stop-cleanup/artifact.yaml
+      - artifactSha256: sha256:2ea38c7e54e231ef41c59c119fe827c3cf32282caca0d9066ad58d51928d9a05
+        path: .claude/hooks/stop-cleanup/hook.yaml
+      - artifactSha256: sha256:f5a52bde203723856628aef64e114597904d1fe9e6e4b6a26e8ecce1d739777a
+        path: .claude/hooks/stop-cleanup/run.sh
+    skill.debugging-systematically:
+      files:
+      - artifactSha256: sha256:2ff04475c646130ba5aea1128c5d87f0270f20be43cb32944d575f6dcceceb44
+        path: .claude/skills/debugging-systematically/SKILL.md
+      - artifactSha256: sha256:d51a5e79f72d32a3092518034e247c8810564aedf0c0fb3248c22eedf7091dca
+        path: .claude/skills/debugging-systematically/artifact.yaml
+      - artifactSha256: sha256:baa337dc758f9a465815077f989e036b64355509e26f65bfbf28c7b832a251d7
+        path: .claude/skills/debugging-systematically/references/bisect-playbook.md
+    skill.designing-architecture:
+      files:
+      - artifactSha256: sha256:9c574f41580ae8e035a23f310f1b6d4c5d117ac5d562619b1f6b22e6aeb1a610
+        path: .claude/skills/designing-architecture/SKILL.md
+      - artifactSha256: sha256:777a49f2d2358a0ed6c4b45d2c51988fa3980971243760b8849c2b609cc05d08
+        path: .claude/skills/designing-architecture/artifact.yaml
+    skill.establishing-context:
+      files:
+      - artifactSha256: sha256:08c73a7c96ae05a0a3a839d11a2be64edbebc5c342e55de1a43cf8c9bb4c8cc4
+        path: .claude/skills/establishing-context/SKILL.md
+      - artifactSha256: sha256:7a1d484c1bed2f640ae14bb0538775b4808c17c5d0585f8cd5da5fcaf0e6f6ac
+        path: .claude/skills/establishing-context/artifact.yaml
+    skill.grilling-requirements:
+      files:
+      - artifactSha256: sha256:0ebf4a71d6c936ea37b4636db8debed7bd242a55b78177853f5351f9aa79a663
+        path: .claude/skills/grilling-requirements/SKILL.md
+      - artifactSha256: sha256:17cd20a157b661c275f761fcb2ee4e7b1bff10122bf8b8b0db9ce933b8164233
+        path: .claude/skills/grilling-requirements/artifact.yaml
+    skill.planning-implementation:
+      files:
+      - artifactSha256: sha256:ee5ba330c75ae0f33dfa935cb99a6ec2a87b5eec9dcf441d69005f06aa6e52e2
+        path: .claude/skills/planning-implementation/SKILL.md
+      - artifactSha256: sha256:d98af921c1dfe3b103712ee0fe8c7a3abda8383643bcfb9ae95f40a968fc7603
+        path: .claude/skills/planning-implementation/artifact.yaml
+    skill.querying-context7-docs:
+      files:
+      - artifactSha256: sha256:ae63d4643193ae9ce838b3994ee68d3a0d24aa861dbfebe228c6230242d8b3a4
+        path: .claude/skills/querying-context7-docs/SKILL.md
+      - artifactSha256: sha256:d73eb49b3062bd1d1435d44ce673ea57ab3ef90e460de4946dd51e057819bc16
+        path: .claude/skills/querying-context7-docs/artifact.yaml
+    skill.refining-plans:
+      files:
+      - artifactSha256: sha256:f09cfb8f5e9c63ccea3d5a0c5347ecd399a43bcf7a34a7c2b6a734a80143d77c
+        path: .claude/skills/refining-plans/SKILL.md
+      - artifactSha256: sha256:1c0333f5b105e9c61f4b27e2b22c7e399b44e864d4616cb2bc401884db7074ae
+        path: .claude/skills/refining-plans/artifact.yaml
+    skill.researching-repository:
+      files:
+      - artifactSha256: sha256:b6b68e5b0f6536ef9c73c4429701abbc598f31fd5d633e9a1331367acb55b621
+        path: .claude/skills/researching-repository/SKILL.md
+      - artifactSha256: sha256:6dbc0f56c05fb45e33ad4aba8c02ee681de1f656b14ed888a288f7ddce58bad8
+        path: .claude/skills/researching-repository/artifact.yaml
+    skill.reviewing-deeply:
+      files:
+      - artifactSha256: sha256:cb720a3b3b88c1df5f896b1382abc6a5aed3e5a181701f4dd8fa91eb17ab8636
+        path: .claude/skills/reviewing-deeply/SKILL.md
+      - artifactSha256: sha256:1c883aeee70e006f3865fd02d08ecdb10b6aee6fc7fe987439117d74823e0f6b
+        path: .claude/skills/reviewing-deeply/artifact.yaml
+    skill.reviewing-two-stage:
+      files:
+      - artifactSha256: sha256:5c06252396b5359be67a2cd2ef47da88991c96a092ca92e39279b82a79528dbe
+        path: .claude/skills/reviewing-two-stage/SKILL.md
+      - artifactSha256: sha256:d218de27323a4630f9bbd225a78f03024d07701fb45b1cd97a490f57a9ef15d9
+        path: .claude/skills/reviewing-two-stage/artifact.yaml
+    skill.specifying-requirements:
+      files:
+      - artifactSha256: sha256:647d6f9d6c4abeb234ed910bd4ece903a528ca589d25fe63c8de75083439b47b
+        path: .claude/skills/specifying-requirements/SKILL.md
+      - artifactSha256: sha256:b352cabb5f15529e9a75b768db77bade4ae6989647cb8c40b2a0773fc41f5ed5
+        path: .claude/skills/specifying-requirements/artifact.yaml
+    skill.triaging-task-size:
+      files:
+      - artifactSha256: sha256:afd0bcfa990030e5cc81e3a30a04093d1920b499fc800c3ec9533b55db65709c
+        path: .claude/skills/triaging-task-size/SKILL.md
+      - artifactSha256: sha256:6c23a7cbe6121209a84e7a5b327544840fa8272cf948c16e4f60f8a72820806c
+        path: .claude/skills/triaging-task-size/artifact.yaml
+    steering.clean-code:
+      files:
+      - artifactSha256: sha256:952836f65e7c18c6b84cb235961e8f999598055c93db5af7e838e241b4ed8d36
+        path: .claude/rules/clean-code.md
+    steering.rtk-usage:
+      files:
+      - artifactSha256: sha256:65230a864975f222c5db6bafc98473787a335ec9430b87485b30c6e606a23a03
+        path: .claude/rules/rtk-usage.md
+    steering.security:
+      files:
+      - artifactSha256: sha256:a85c8ce3bed3e0450d15837efe343d98a66182fd2dec8ed805486a2c1ccc0661
+        path: .claude/rules/security.md
+recommendations:
+  declined: []
+  entries:
+  - catalog: acds
+    class: docs lookup
+    id: context7
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+  - catalog: acds
+    class: graph/repo-map
+    id: kirograph
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+  - catalog: acds
+    class: compression
+    id: rtk
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+  - catalog: acds
+    class: symbol-server
+    id: serena
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+  mode: listed
+  path: .acds/recommendations.yaml
+  sha256: sha256:160863121b312d9644cd0b2c74e25c2e633919e3e623fd89510fa54cf650299b
+resolved:
+  acds.agent.architect:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@agents/architect
+    overlays:
+    - manifest:acds.agent.architect
+    resolvedSha256: sha256:c6f1cd65d62c1a5941ff04ae69953b05f2e0644c2ed0df8c054564a8900728dd
+    sourceSha256: sha256:4cf8171b78a3a6d9d0860f7dea5748019fee021ef04820db7e6cb2a2776b8c90
+    version: 1.4.0
+  acds.agent.backend:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@agents/backend
+    overlays:
+    - manifest:acds.agent.backend
+    resolvedSha256: sha256:2dd6163f94b6e2558fe2fcbc835f49be446ef5c2017b27ec0e30fa14ce93503c
+    sourceSha256: sha256:dec3f1e4ca97266cd5eb4e9b098e803d7b695ef4a3ccd20c3ebee210ed2bbc9d
+    version: 1.3.0
+  acds.agent.orchestrator:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@agents/orchestrator
+    resolvedSha256: sha256:73406fbf8aaf5013713972c49442c8355874c38bad8674edd141bab5883909c5
+    sourceSha256: sha256:73406fbf8aaf5013713972c49442c8355874c38bad8674edd141bab5883909c5
+    version: 1.2.0
+  acds.agent.tester:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@agents/tester
+    overlays:
+    - manifest:acds.agent.tester
+    resolvedSha256: sha256:e9d682962a4515c9f29e3bb53d2a1fd335568ba3997f8159d32021dbf893d401
+    sourceSha256: sha256:d511b719892892335dd9802cbb51f7b9cb619db9806712d7cd80e75cce4553ac
+    version: 1.3.0
+  acds.behaviour.capability-probing:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/capability/capability-probing
+    resolvedSha256: sha256:b6b9b1b7496592b1a93f7ed0d5f3639d5da7339be78b8d689f4613bbacd98204
+    sourceSha256: sha256:b6b9b1b7496592b1a93f7ed0d5f3639d5da7339be78b8d689f4613bbacd98204
+    version: 1.0.0
+  acds.behaviour.code-navigation:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/capability/code-navigation
+    resolvedSha256: sha256:74f5a6c9cd9f77ba192a930e1ccd0e63ae2efb9fb20e670f2e6afcff63596654
+    sourceSha256: sha256:74f5a6c9cd9f77ba192a930e1ccd0e63ae2efb9fb20e670f2e6afcff63596654
+    version: 1.1.0
+  acds.behaviour.context-budget:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/capability/context-budget
+    resolvedSha256: sha256:c1000d83fe30808b27c58f354599075b35ac12a18067decca34963b1fe3dda76
+    sourceSha256: sha256:c1000d83fe30808b27c58f354599075b35ac12a18067decca34963b1fe3dda76
+    version: 1.0.0
+  acds.behaviour.implementation:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/implementation
+    resolvedSha256: sha256:a0d5c138304d5cd501b0b9412ed8e992e77d2716867d11a8ca54f85965c7fddc
+    sourceSha256: sha256:a0d5c138304d5cd501b0b9412ed8e992e77d2716867d11a8ca54f85965c7fddc
+    version: 1.0.1
+  acds.behaviour.planning:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/planning
+    resolvedSha256: sha256:734b50d83142200ef19f148e3009f49fd3639db50a224874dccb8e3c896f23e1
+    sourceSha256: sha256:734b50d83142200ef19f148e3009f49fd3639db50a224874dccb8e3c896f23e1
+    version: 1.0.1
+  acds.behaviour.reasoning:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/reasoning
+    resolvedSha256: sha256:395293b2d0c64070aa7e993ebb812a69177b68c4bb3e59623cfd1b2f36c0ac3e
+    sourceSha256: sha256:395293b2d0c64070aa7e993ebb812a69177b68c4bb3e59623cfd1b2f36c0ac3e
+    version: 1.0.1
+  acds.behaviour.researching-before-changes:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@behaviours/researching/researching-before-changes
+    resolvedSha256: sha256:91c91947aa4413524bc83d97d2699933516c0581b35886e79dfa9026cb1545ef
+    sourceSha256: sha256:91c91947aa4413524bc83d97d2699933516c0581b35886e79dfa9026cb1545ef
+    version: 1.0.0
+  acds.hook.pre-tool-use-gate:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@hooks/pre-tool-use-gate
+    resolvedSha256: sha256:f4544359f8c26c609624e0602a0ff07ea3a84814236ae652c23e9cffc079893f
+    sourceSha256: sha256:f4544359f8c26c609624e0602a0ff07ea3a84814236ae652c23e9cffc079893f
+    version: 1.0.1
+  acds.hook.stop-cleanup:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@hooks/stop-cleanup
+    resolvedSha256: sha256:9631f787581baf8cd95d7c69bcba903fd887afd850570caf01900d24ec8f38a0
+    sourceSha256: sha256:9631f787581baf8cd95d7c69bcba903fd887afd850570caf01900d24ec8f38a0
+    version: 1.0.1
+  acds.knowledge.architecture-patterns:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@knowledge/architecture-patterns
+    resolvedSha256: sha256:0e42cb53b9b391790bab7f07cd37daa525c02526a9c48243e92b3e02a4928407
+    sourceSha256: sha256:0e42cb53b9b391790bab7f07cd37daa525c02526a9c48243e92b3e02a4928407
+    version: 0.1.1
+  acds.knowledge.source-library:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@knowledge/source-library
+    resolvedSha256: sha256:eff4a5f90a0fa7872dbb899113f08c1036c517bb039d19e245bc5fe518a60069
+    sourceSha256: sha256:eff4a5f90a0fa7872dbb899113f08c1036c517bb039d19e245bc5fe518a60069
+    version: 1.0.1
+  acds.policy.security:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@policies/security
+    resolvedSha256: sha256:7d1e550c1753bdb057fcaf2551fadadb09ab7f85a87efc17573301b948200b9a
+    sourceSha256: sha256:7d1e550c1753bdb057fcaf2551fadadb09ab7f85a87efc17573301b948200b9a
+    version: 1.0.1
+  acds.skill.debugging-systematically:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/engineering/debugging-systematically
+    resolvedSha256: sha256:1e271af51b3cb9047e900cd752dc5b0fe0f44374c41c6a56f523cf8c1fe0dfa1
+    sourceSha256: sha256:1e271af51b3cb9047e900cd752dc5b0fe0f44374c41c6a56f523cf8c1fe0dfa1
+    version: 1.0.1
+  acds.skill.designing-architecture:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/designing-architecture
+    resolvedSha256: sha256:f572f57b8a35f5c36f84ba9a9815dce7b98613acfb88a237a021ae50ca3708ff
+    sourceSha256: sha256:f572f57b8a35f5c36f84ba9a9815dce7b98613acfb88a237a021ae50ca3708ff
+    version: 1.0.0
+  acds.skill.establishing-context:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/establishing-context
+    resolvedSha256: sha256:7e19b4b4bec532ad9c7dd526e25f8b9dce155b5bad7bd8592e56cd030bf98455
+    sourceSha256: sha256:7e19b4b4bec532ad9c7dd526e25f8b9dce155b5bad7bd8592e56cd030bf98455
+    version: 1.0.0
+  acds.skill.grilling-requirements:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/intake/grilling-requirements
+    resolvedSha256: sha256:2b89ea1a4f5f0b581f8b08ab352bf4b72baa5a2a8b9415da5679118729f5e67d
+    sourceSha256: sha256:2b89ea1a4f5f0b581f8b08ab352bf4b72baa5a2a8b9415da5679118729f5e67d
+    version: 1.0.0
+  acds.skill.planning-implementation:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/planning-implementation
+    resolvedSha256: sha256:d3e0baa2f96f2aaedd33ec6da7faa130a3185ef08d30f0871a38cd174722cb5b
+    sourceSha256: sha256:d3e0baa2f96f2aaedd33ec6da7faa130a3185ef08d30f0871a38cd174722cb5b
+    version: 1.0.0
+  acds.skill.querying-context7-docs:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/researching/querying-context7-docs
+    resolvedSha256: sha256:5f1c6cb0af956960b2c986ca071efff1d405a1a0682c611d991113ed670949cc
+    sourceSha256: sha256:5f1c6cb0af956960b2c986ca071efff1d405a1a0682c611d991113ed670949cc
+    version: 1.0.0
+  acds.skill.refining-plans:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/refining-plans
+    resolvedSha256: sha256:1a5b5d4445d6c2b536d2b2b72d2c13867e803c237b98b612e0329ee520772910
+    sourceSha256: sha256:1a5b5d4445d6c2b536d2b2b72d2c13867e803c237b98b612e0329ee520772910
+    version: 1.0.0
+  acds.skill.researching-repository:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/researching-repository
+    resolvedSha256: sha256:c8c6ccea4c524366d4672875c251dd761eb0a7722bd486040e30aeab385c0487
+    sourceSha256: sha256:c8c6ccea4c524366d4672875c251dd761eb0a7722bd486040e30aeab385c0487
+    version: 1.0.0
+  acds.skill.reviewing-deeply:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/engineering/reviewing-deeply
+    resolvedSha256: sha256:d67e78594756fcadc842e9630fd1b6bb9caef3f17dfd38732670212f4606f69c
+    sourceSha256: sha256:d67e78594756fcadc842e9630fd1b6bb9caef3f17dfd38732670212f4606f69c
+    version: 1.0.0
+  acds.skill.reviewing-two-stage:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/engineering/reviewing-two-stage
+    resolvedSha256: sha256:1f399187620a420796ea227aa113e8c8f8e8cf836503f84ea3f7953a67533f87
+    sourceSha256: sha256:1f399187620a420796ea227aa113e8c8f8e8cf836503f84ea3f7953a67533f87
+    version: 1.0.0
+  acds.skill.specifying-requirements:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/specifying-requirements
+    resolvedSha256: sha256:9b914149eb54b6e6b7bb42d9b030ce8e14e7d3d1f19187c38f5ca8234aa9ed6f
+    sourceSha256: sha256:9b914149eb54b6e6b7bb42d9b030ce8e14e7d3d1f19187c38f5ca8234aa9ed6f
+    version: 1.0.0
+  acds.skill.triaging-task-size:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@skills/planning/triaging-task-size
+    resolvedSha256: sha256:771c19303465a04253d155073ba1d1e74a32f7059d993fec25301a812d19dd7c
+    sourceSha256: sha256:771c19303465a04253d155073ba1d1e74a32f7059d993fec25301a812d19dd7c
+    version: 1.0.0
+  acds.steering.adr:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@steering/adr.md
+    resolvedSha256: sha256:3ec5afd9de95f7f5eec451478577665040599c6f764507c721cfc6b833ac2196
+    sourceSha256: sha256:3ec5afd9de95f7f5eec451478577665040599c6f764507c721cfc6b833ac2196
+    version: 1.0.1
+  acds.steering.clean-code:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@steering/clean-code.md
+    resolvedSha256: sha256:397f018a5b5e09784bf6bd628cc0faf0f7a2c7d41bdd08036c3fb1bb05445d76
+    sourceSha256: sha256:397f018a5b5e09784bf6bd628cc0faf0f7a2c7d41bdd08036c3fb1bb05445d76
+    version: 1.0.1
+  acds.steering.rtk-usage:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@steering/rtk-usage.md
+    resolvedSha256: sha256:7c6dd22f4adc8a6494d81ef3453e69fed1de20045e894d63e6a938ad03cd7c2d
+    sourceSha256: sha256:7c6dd22f4adc8a6494d81ef3453e69fed1de20045e894d63e6a938ad03cd7c2d
+    version: 1.0.0
+  acds.workflow.feature-development:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@workflows/feature-development
+    resolvedSha256: sha256:cc03acdcb7bab0226077b665648411e3f633d630200e1ecaf525d634b7403f11
+    sourceSha256: sha256:cc03acdcb7bab0226077b665648411e3f633d630200e1ecaf525d634b7403f11
+    version: 1.1.0
+  acds.workflow.plan-then-execute:
+    catalog:
+      id: acds
+      ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+      repo: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+    origin: acds@workflows/planning/plan-then-execute
+    resolvedSha256: sha256:836fdef1cd843769d6214efd027ce978ff69c5c780cfedecca4a6f48be08c12e
+    sourceSha256: sha256:836fdef1cd843769d6214efd027ce978ff69c5c780cfedecca4a6f48be08c12e
+    version: 1.1.0
 runtimes:
 - claude-cli
 sessionHooks: []

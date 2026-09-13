@@ -1,0 +1,41 @@
+{
+  "agent": "orchestrator",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": ".claude/hooks/_shim.sh preToolUse .claude/hooks/pre-tool-use-gate/run.sh",
+            "timeout": 1,
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": ".claude/hooks/_shim.sh stop .claude/hooks/stop-cleanup/run.sh",
+            "timeout": 1,
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Glob",
+      "Grep",
+      "Read",
+      "mcp__context7__*",
+      "mcp__kirograph__*",
+      "mcp__serena__*",
+      "mcp__sonarqube__*"
+    ],
+    "deny": []
+  }
+}

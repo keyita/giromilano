@@ -1,0 +1,20 @@
+id: acds.behaviour.code-navigation
+kind: behaviour
+version: 1.1.0
+owner: acds
+title: Code Navigation
+description: "Triggers when locating definitions, references, call paths, or impact across a codebase, or before reading any file wholesale; layered navigation: a graph/repo-map narrows the search space, symbol tools work inside it, distilled results over file dumps, grep plus targeted reads as fallback; keywords: navigate, symbol, definition, references, call graph, repo map, architecture graph, search space, grep, code intelligence."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: code-navigation.md
+sources:
+  - ref: "acds repo: docs/reviews/chatgpt-20260902-Proponi-Set-MCP-Economico-review.md item #8 (owner disposition 2026-09-03)"
+    retrievedAt: 2026-09-03
+    took: layered usage pattern — repository/architecture graph narrows the search space, symbol-level tools work inside it; preferred providers named as examples resolvable per-org via mcp-registry.yaml, never as required dependencies
+  - ref: "acds repo: docs/decisions/2026-09-07-token-economy-goal.md"
+    retrievedAt: 2026-09-07
+    took: scope pin — content-only, providers as examples, suggest-don't-install
+  - ref: "acds repo: live capability probe (2026-09-09)"
+    retrievedAt: 2026-09-09
+    took: concrete provider commands — kirograph status/query/context/architecture for the graph layer, serena mcp__serena__* for the symbol layer; grep demoted to an explicit fallback rather than the default

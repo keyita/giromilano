@@ -1,0 +1,10 @@
+id: acds.behaviour.planning
+kind: behaviour
+version: 1.0.1
+owner: acds-core
+title: Planning
+description: "Triggers when a task spans multiple files or has ordering dependencies and needs decomposition before implementation; keywords: plan, breakdown, steps, scope, milestone."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: planning.md

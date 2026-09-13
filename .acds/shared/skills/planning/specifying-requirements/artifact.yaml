@@ -1,0 +1,12 @@
+id: acds.skill.specifying-requirements
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Specifying Requirements
+description: "Writes the WHAT with a three-way split — requirements, implementation decisions deferred to the builder, explicit out-of-scope — so builders can't smuggle scope and reviewers can check literally; triggers when a task graduates from grilled request to implementable spec; keywords: requirements, spec, WHAT, out-of-scope, acceptance criteria, scope."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect

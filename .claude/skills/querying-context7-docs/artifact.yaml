@@ -1,0 +1,21 @@
+---
+id: acds.skill.querying-context7-docs
+kind: skill
+version: 1.0.0
+owner: acds
+title: Querying Context7 Docs
+description: "When and how to query Context7 MCP for current library/framework docs instead of trusting training data: resolve-library-id → query-docs per concept, one concept per query, version-specific IDs, single-concept query scoping; keywords: context7, docs lookup, resolve-library-id, query-docs, library docs, api reference, framework docs, version migration, docs-lookup class."
+license: MIT
+lifecycle: draft
+scope: project
+contentFile: SKILL.md
+agents:
+  - acds.agent.aiengineer
+  - acds.agent.architect
+  - acds.agent.backend
+  - acds.agent.frontend
+  - acds.agent.tester
+sources:
+  - ref: "global installer output: ~/.claude/rules/context7.md + ~/.claude/skills/context7-mcp/SKILL.md (Upstash context7 installer, 2026-09-12); upstream: https://github.com/upstash/context7/tree/master/skills/context7-mcp — MIT, (c) 2021 Upstash, Inc. (license verified 2026-09-12 via npm @upstash/context7-mcp + repo LICENSE; rule text from packages/cli/src/setup/templates.ts); MIT attribution retained per license."
+    retrievedAt: 2026-09-12
+    took: docs-lookup discipline — when to use Context7 (library/framework/API questions, even well-known ones; prefer over web search), when not to (refactoring, greenfield scripts, business logic), the resolve-library-id → per-concept query-docs flow, selection criteria (name match, description relevance, snippet count, source reputation, benchmark score), version-specific IDs, single-concept query scoping

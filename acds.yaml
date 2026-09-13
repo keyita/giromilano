@@ -4,7 +4,78 @@ project:
 catalogs:
 - id: acds-core
   source: path:///home/key/.local/share/uv/tools/acds-engine/lib/python3.13/site-packages/acds_catalog
-agents: {}
-workflows: {}
+- id: acds
+  source: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+entry_agent: orchestrator
+defaults:
+  entryAgentSession: true
+agents:
+  orchestrator:
+    source: acds.agent.orchestrator
+    version: '^1.2'
+  architect:
+    source: acds.agent.architect
+    version: '^1.4'
+    overrides:
+      reason: >-
+        plan-then-execute's planning skills are registry-bound only (skill.agents) and never
+        composed by the catalog architect, so they never project into .claude/skills/; compose
+        them explicitly. `replace` rather than `add` because the catalog architect's
+        composes.skills is an empty YAML key (null) and the resolver rejects add-on-scalar.
+      composes.skills:
+        op: replace
+        value:
+        - acds.skill.grilling-requirements
+        - acds.skill.establishing-context
+        - acds.skill.researching-repository
+        - acds.skill.specifying-requirements
+        - acds.skill.designing-architecture
+        - acds.skill.planning-implementation
+        - acds.skill.triaging-task-size
+        - acds.skill.querying-context7-docs
+  backend:
+    source: acds.agent.backend
+    version: '^1.3'
+    overrides:
+      reason: >-
+        docs-lookup discipline for an API that moves fast (HA core); registry-bound only in the
+        catalog, so compose it explicitly to make it project
+      composes.skills.0:
+        op: add
+        value: acds.skill.querying-context7-docs
+  tester:
+    source: acds.agent.tester
+    version: '^1.3'
+    overrides:
+      reason: >-
+        plan-then-execute's plan-review step names reviewing-deeply + refining-plans, and
+        verification is two-stage; registry-bound only in the catalog, so compose them
+        explicitly to make them project
+      composes.skills.0:
+        op: add
+        value: acds.skill.reviewing-deeply
+      composes.skills.1:
+        op: add
+        value: acds.skill.refining-plans
+      composes.skills.2:
+        op: add
+        value: acds.skill.reviewing-two-stage
+workflows:
+  feature-development:
+    source: acds.workflow.feature-development
+    version: '^1.1'
+  plan-then-execute:
+    source: acds.workflow.plan-then-execute
+    version: '^1.1'
+steering:
+  required:
+  - acds.steering.rtk-usage
 runtimes:
 - claude-cli
+recommendations:
+  mode: listed
+  accept:
+  - serena
+  - kirograph
+  - context7
+  - rtk

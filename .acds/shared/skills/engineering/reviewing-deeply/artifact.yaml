@@ -1,0 +1,13 @@
+id: acds.skill.reviewing-deeply
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Reviewing Deeply
+description: "Multi-perspective code review with consequence-based severity and cross-checking; triggers on large diffs, security/db/concurrency concerns, or when independent lenses are needed before a verdict; keywords: review, severity, perspective, cross-check, P0, findings."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect
+  - acds.agent.tester

@@ -1,0 +1,10 @@
+id: acds.policy.security
+kind: policy
+version: 1.0.1
+owner: acds-core
+title: Security Policy
+description: "Baseline security constraints for any code or config change; triggers on secrets handling, dependency additions, input handling, auth; keywords: secret, token, key, credential, dependency, injection, auth."
+license: Apache-2.0
+lifecycle: stable
+scope: project
+contentFile: policy.md

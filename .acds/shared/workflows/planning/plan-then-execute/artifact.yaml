@@ -1,0 +1,10 @@
+id: acds.workflow.plan-then-execute
+kind: workflow
+version: 1.1.0
+owner: acds-core
+title: Plan Then Execute
+description: "Full planning pipeline before implementation: grill requirements → establish context → research repository → specify requirements → design architecture → plan implementation → plan review → APPROVED → implement → verify; triggers on Medium+ tasks where rework risk outweighs planning cost; keywords: planning pipeline, grill, requirements, research, spec, architecture, plan, approval."
+license: Apache-2.0
+lifecycle: stable
+scope: project
+contentFile: workflow.yaml

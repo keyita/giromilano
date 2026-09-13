@@ -1,0 +1,17 @@
+id: acds.behaviour.context-budget
+kind: behaviour
+version: 1.0.0
+owner: acds
+title: Context Budget
+description: "Triggers before any fetch that would add raw bulk to context (file reads, search results, logs, test output, transcripts); server-side-first token economy: prefer capabilities that distill or structure results so the model does not consume the raw tokens, narrow queries before fetching, route bulk through a compression layer beneath context assembly, sample before widening; keywords: token, budget, distill, server-side, compression, summary, excerpt, raw text, context window."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: context-budget.md
+sources:
+  - ref: "acds repo: docs/reviews/chatgpt-20260902-Proponi-Set-MCP-Economico-review.md items #8 and #9 (owner disposition 2026-09-03)"
+    retrievedAt: 2026-09-03
+    took: server-side distillation discipline — compression as a transversal layer between capability servers and context assembly, never inside artifact content; the tool must consume tokens server-side so the model does not
+  - ref: "acds repo: docs/decisions/2026-09-07-token-economy-goal.md"
+    retrievedAt: 2026-09-07
+    took: scope pin — content-only, providers as examples, suggest-don't-install

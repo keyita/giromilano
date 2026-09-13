@@ -1,0 +1,10 @@
+id: acds.behaviour.reasoning
+kind: behaviour
+version: 1.0.1
+owner: acds-core
+title: Reasoning
+description: "Triggers on design decisions, trade-offs, diagnosis, or any question with multiple defensible answers; keywords: why, trade-off, decide, compare, root cause."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: reasoning.md

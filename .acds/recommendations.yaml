@@ -1,0 +1,37 @@
+recommendations:
+- class: docs lookup
+  init: none
+  reason: current library/framework docs at query time — training-data freshness discipline
+    (docs-lookup class)
+  server: context7
+  skill: acds.skill.querying-context7-docs
+  source:
+    catalog: acds
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+- class: graph/repo-map
+  hook: acds.hook.kirograph-index
+  init: npm install -g kirograph
+  knowledge: acds.knowledge.kirograph-config
+  reason: semantic code graph — narrows search space before symbol queries (code-navigation
+    layer 1)
+  server: kirograph
+  source:
+    catalog: acds
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+- class: compression
+  init: verify `rtk gain` works — binary install is environment-specific (human-managed);
+    the packet adopt is governance only
+  reason: token-optimized CLI proxy; rewrites heavy dev commands server-side
+  source:
+    catalog: acds
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a
+  steering: acds.steering.rtk-usage
+  tool: rtk
+- class: symbol-server
+  init: uv tool install serena-agent
+  reason: 'symbol-layer code navigation: definitions, references, call paths — server-side,
+    distilled results'
+  server: serena
+  source:
+    catalog: acds
+    ref: 0db6548242ce40915bc30d432ae7afb8228d4e0a

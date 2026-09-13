@@ -1,0 +1,17 @@
+id: acds.behaviour.capability-probing
+kind: behaviour
+version: 1.0.0
+owner: acds
+title: Capability Probing
+description: "Triggers when choosing how to execute a step that a server-side capability could serve; enumerate the session's actual tools, classify by provider class (symbol-server, graph/repo-map, compression, docs lookup), prefer the capability, else repository-native fallback; suggest missing installs to the human via mcp-registry.yaml, never self-install; keywords: probe, capability, detect, fallback, native tools, MCP, suggest, install, registry."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: capability-probing.md
+sources:
+  - ref: "acds repo: docs/reviews/chatgpt-20260902-Proponi-Set-MCP-Economico-review.md item #10a (owner disposition 2026-09-03)"
+    retrievedAt: 2026-09-03
+    took: capability-conditional authoring pattern — IF capability class available then preferred provider, ELSE repository-native fallback — as behaviour content with no schema tier
+  - ref: "acds repo: docs/decisions/2026-09-07-token-economy-goal.md"
+    retrievedAt: 2026-09-07
+    took: scope pin — content-only, providers as examples, suggest-don't-install
