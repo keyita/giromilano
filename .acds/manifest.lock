@@ -1,0 +1,23 @@
+lock:
+  generated_at: '2026-09-12T21:23:37+00:00'
+  generated_by: acds-engine@0.1.0.post1.dev190+g85a2c9566.d20260912
+  resolver_version: 0.1.0.post1.dev190+g85a2c9566.d20260912
+  version: 1
+manifest:
+  sha256: c1049fee6d695d3ac51e9ef6c60830786fa09aa4873b7fb407e433532a237947
+  source: acds.yaml
+projections:
+  claude-cli:
+    acds:
+      files:
+      - artifactSha256: sha256:a8d522f1fe4b6b79e2355a55e17663f581b0d0e50e4bd89065a3eee521252882
+        path: .claude/acds-metadata.json
+      - artifactSha256: sha256:292e0959c6ae0e62539277890d4e702c6ef9483bd62a168408570a7f8cebd948
+        path: .claude/settings.json
+      - artifactSha256: sha256:7b0f8f5f0abb8bf39973a0580de267cb20b765fa4ac5279ba64bfc0af1bd5bdb
+        path: CLAUDE.md
+resolved: {}
+runtimes:
+- claude-cli
+sessionHooks: []
+warnings: []
