@@ -29,15 +29,13 @@
           "line_whitelist": "Line Whitelist (leave empty to include all lines)",
           "create_zone": "Create Zone Entity",
           "scan_interval": "Scan Interval (seconds)",
-          "fast_scan_interval": "Fast Scan Interval (seconds)",
-          "enable_update_entity": "Entity ID to enable/disable updates",
-          "enable_fast_update_entity": "Entity ID to enable/disable fast updates"
+          "fast_scan_interval": "Fast Scan Interval (seconds)"
         }
       }
     },
     "error": {
       "invalid_cookie": "Invalid cookie token",
-      "search_error": "Error searching for stops",
+      "cannot_connect": "Error connecting to the ATM API",
       "no_stops_found": "No stops found for the search query",
       "invalid_stop": "Invalid stop selection"
     },
@@ -45,17 +43,16 @@
       "already_configured": "This stop is already configured"
     }
   },
-  "entity": {
-    "sensor": {
-      "line_sensor": {
-        "name": "Line Status",
-        "state_attributes": {
-          "line_code": "Line Code",
-          "line_description": "Line Description",
-          "direction": "Direction",
-          "wait_message": "Wait Message",
-          "traffic_bulletins": "Traffic Bulletins",
-          "journey_pattern_id": "Journey Pattern ID"
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stop Options",
+        "description": "Line whitelist, polling cadences, fast-mode helper and cookie renewal.",
+        "data": {
+          "line_whitelist": "Line Whitelist (leave empty to include all lines)",
+          "scan_interval": "Scan Interval (seconds)",
+          "fast_scan_interval": "Fast Scan Interval (seconds)",
+          "fast_mode_entity": "Fast-mode input_boolean entity (leave empty to disable fast mode)"
         }
       }
     }

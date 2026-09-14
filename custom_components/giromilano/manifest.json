@@ -1,13 +1,12 @@
 {
   "domain": "giromilano",
   "name": "GiroMilano ATM",
+  "codeowners": ["@keyita"],
   "config_flow": true,
   "documentation": "https://github.com/keyita/giromilano",
-  "issue_tracker": "https://github.com/keyita/giromilano/issues",
-  "dependencies": [],
-  "codeowners": ["@keyita"],
-  "requirements": [],
+  "integration_type": "hub",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/keyita/giromilano/issues",
+  "requirements": [],
   "version": "1.0.0"
 }
-

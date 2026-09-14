@@ -1,18 +1,23 @@
-"""Zone platform for GiroMilano ATM integration."""
+"""Zone creation for GiroMilano ATM stops.
+
+Zones are storage-managed by the zone component in current HA: there is no
+per-entry zone platform to forward to. When the entry opts in, we register a
+zone in the zone component's storage collection; it behaves like a
+user-created zone (editable and deletable from the UI), which matches the
+"deletion is always explicit" rule.
+"""
+
 from __future__ import annotations
 
 import logging
 
-from homeassistant.components.zone import Zone
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     CONF_CREATE_ZONE,
     CONF_STOP_DESCRIPTION,
-    DOMAIN,
+    DEFAULT_ZONE_RADIUS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -21,60 +26,64 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
-) -> None:
-    """Set up zone for GiroMilano ATM based on config entry."""
-    # Check if zone should be created
+    async_add_entities=None,
+) -> bool:
+    """Register the stop zone in the zone storage collection when opted in."""
     if not entry.data.get(CONF_CREATE_ZONE, False):
-        return
-    
-    # Get coordinator data
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
-    await coordinator.async_config_entry_first_refresh()
-    
-    # Get stop data
-    stop_data = coordinator.data
-    
-    if not stop_data or "stop_info" not in stop_data:
-        _LOGGER.error("No stop data found for zone creation")
-        return
-    
-    # Check if location data is available
-    stop_info = stop_data["stop_info"]
-    if not stop_info.get("location"):
-        _LOGGER.error("No location data available for zone creation")
-        return
-    
-    # Create zone entity
-    zone = GiromilanoZone(
-        entry=entry,
-        stop_info=stop_info,
-    )
-    
-    async_add_entities([zone])
+        return True
 
+    # The zone domain must be running for its storage collection to exist.
+    if "zone" not in hass.config.components:
+        from homeassistant.setup import async_setup_component
 
-class GiromilanoZone(Zone):
-    """Representation of a Zone for GiroMilano ATM stop."""
+        await async_setup_component(hass, "zone", {})
 
-    def __init__(
-        self,
-        entry: ConfigEntry,
-        stop_info: dict,
-    ) -> None:
-        """Initialize the zone."""
-        location = stop_info.get("location", {})
-        latitude = location.get("lat")
-        longitude = location.get("lon")
-        
-        stop_description = entry.data[CONF_STOP_DESCRIPTION]
-        
-        super().__init__(
-            name=f"ATM {stop_description}",
-            latitude=latitude,
-            longitude=longitude,
-            radius=5,  # Default radius in meters
-            icon="mdi:bus-stop",
+    stop_info = (entry.runtime_data.coordinator.data or {}).get("stop_info", {})
+    location = stop_info.get("location") or {}
+    if location.get("lat") is None or location.get("lon") is None:
+        _LOGGER.warning(
+            "Zone requested for %s but the stop has no coordinates",
+            entry.data.get(CONF_STOP_DESCRIPTION),
         )
-        
-        self._attr_unique_id = f"{entry.entry_id}_zone"
+        return True
+
+    zone_name = f"ATM {entry.data[CONF_STOP_DESCRIPTION]}"
+    if _zone_exists(hass, zone_name):
+        return True
+
+    await _create_zone(hass, zone_name, location["lat"], location["lon"])
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Keep the zone when the entry unloads; deletion stays explicit."""
+    return True
+
+
+def _zone_exists(hass: HomeAssistant, zone_name: str) -> bool:
+    """Check current states for an existing zone with this friendly name."""
+    for state in hass.states.async_all("zone"):
+        if state.attributes.get("friendly_name") == zone_name:
+            return True
+    return False
+
+
+async def _create_zone(
+    hass: HomeAssistant,
+    zone_name: str,
+    latitude: float,
+    longitude: float,
+) -> None:
+    """Create the zone through the zone component's storage collection."""
+    from homeassistant.components.zone import DATA_ZONE_STORAGE_COLLECTION
+
+    collection = hass.data[DATA_ZONE_STORAGE_COLLECTION]
+    await collection.async_create_item(
+        {
+            "name": zone_name,
+            "latitude": latitude,
+            "longitude": longitude,
+            "radius": DEFAULT_ZONE_RADIUS,
+            "icon": "mdi:bus-stop",
+        }
+    )

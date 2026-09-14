@@ -16,7 +16,7 @@
         }
       },
       "select_stop": {
-        "title": "Seleziona Fermata",
+        "title": "Seleziona Fermate",
         "description": "Scegli una fermata dai risultati della ricerca.",
         "data": {
           "customer_code": "Fermata"
@@ -29,15 +29,13 @@
           "line_whitelist": "Lista consentita linee (lascia vuoto per includere tutte le linee)",
           "create_zone": "Crea Entità Zona",
           "scan_interval": "Intervallo di Scansione (secondi)",
-          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)",
-          "enable_update_entity": "ID Entità per abilitare/disabilitare aggiornamenti",
-          "enable_fast_update_entity": "ID Entità per abilitare/disabilitare aggiornamenti rapidi"
+          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)"
         }
       }
     },
     "error": {
       "invalid_cookie": "Token cookie non valido",
-      "search_error": "Errore nella ricerca delle fermate",
+      "cannot_connect": "Errore di connessione all'API ATM",
       "no_stops_found": "Nessuna fermata trovata per la query di ricerca",
       "invalid_stop": "Selezione fermata non valida"
     },
@@ -45,17 +43,16 @@
       "already_configured": "Questa fermata è già configurata"
     }
   },
-  "entity": {
-    "sensor": {
-      "line_sensor": {
-        "name": "Stato Linea",
-        "state_attributes": {
-          "line_code": "Codice Linea",
-          "line_description": "Descrizione Linea",
-          "direction": "Direzione",
-          "wait_message": "Messaggio di Attesa",
-          "traffic_bulletins": "Bollettini del Traffico",
-          "journey_pattern_id": "ID Pattern di Viaggio"
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni Fermata",
+        "description": "Lista linee, intervalli di aggiornamento, helper modalità rapida e rinnovo cookie.",
+        "data": {
+          "line_whitelist": "Lista consentita linee (lascia vuoto per includere tutte le linee)",
+          "scan_interval": "Intervallo di Scansione (secondi)",
+          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)",
+          "fast_mode_entity": "Entità input_boolean modalità rapida (vuoto per disabilitare)"
         }
       }
     }
