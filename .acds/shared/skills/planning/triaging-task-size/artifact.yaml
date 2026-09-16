@@ -1,0 +1,13 @@
+id: acds.skill.triaging-task-size
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Triaging Task Size
+description: "Classifies incoming tasks into size gates (Trivial→Architectural) before implementation starts, after completing the view of affected code; triggers on new task requests without a chosen gate or when scope grows mid-task; keywords: size gate, triage, classify, scope, escalation, architectural."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect
+  - acds.agent.backend

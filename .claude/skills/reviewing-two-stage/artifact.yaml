@@ -1,0 +1,12 @@
+id: acds.skill.reviewing-two-stage
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Reviewing Two Stage
+description: "Separates spec compliance from code quality — beautiful-but-wrong fails stage 1; triggers when reviewing against a spec or acceptance criteria; keywords: spec compliance, acceptance criteria, two stage, verdict."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.tester

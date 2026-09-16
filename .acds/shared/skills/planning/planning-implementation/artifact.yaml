@@ -1,0 +1,12 @@
+id: acds.skill.planning-implementation
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Planning Implementation
+description: "Decomposes an approved design into ordered work packages sized to hold context — each with a test strategy and visible completion — so execution is mechanical and progress is checkable; triggers after architecture decisions exist and before code is written; keywords: implementation plan, work packages, decomposition, ordering, test strategy, milestones."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect

@@ -1,0 +1,63 @@
+# Declarative flow only (RFC-003): steps + produces/consumes edges.
+# Runtime execution (scheduling, retry, the APPROVED human gate) is Control
+# Plane scope (RFC-012) — deliberately absent here.
+#
+# The pipeline exists to move cost from rework into planning: 10–20k tokens
+# of grilling and research to avoid 100k of building the wrong thing
+# (total-task-cost KPI — planning + implementation + rework, not per-agent
+# tokens).
+
+steps:
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [clarified-requirements]
+    consumes: [task-request]
+    # grill: acds.skill.grilling-requirements
+
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [shared-context]
+    consumes: [clarified-requirements]
+    # establish: acds.skill.establishing-context
+
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [research-digest]
+    consumes: [clarified-requirements, shared-context]
+    # research: acds.skill.researching-repository
+
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [requirements-spec]
+    consumes: [clarified-requirements, research-digest]
+    # specify: acds.skill.specifying-requirements
+
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [architecture-decisions]
+    consumes: [requirements-spec, research-digest]
+    # design: acds.skill.designing-architecture
+
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [implementation-plan]
+    consumes: [requirements-spec, architecture-decisions]
+    # plan: acds.skill.planning-implementation
+
+  - agent: acds.agent.tester
+    effort: heavy
+    produces: [plan-review]
+    consumes: [requirements-spec, implementation-plan]
+    # review the plan (not the code): acds.skill.reviewing-deeply +
+    # acds.skill.refining-plans; verdict feeds the human acceptor
+
+  - agent: acds.agent.backend
+    effort: standard
+    produces: [implementation]
+    consumes: [implementation-plan]
+    # gate: only after the human marks the plan APPROVED
+
+  - agent: acds.agent.tester
+    effort: standard
+    produces: [verification]
+    consumes: [implementation]

@@ -1,0 +1,10 @@
+id: acds.knowledge.architecture-patterns
+kind: knowledge
+version: 0.1.1
+owner: acds-core
+title: Architecture Patterns
+description: "Reference pack of architecture patterns with trade-offs; triggers when designing systems or choosing structural patterns; keywords: architecture, pattern, layering, monolith, microservices, trade-off."
+license: Apache-2.0
+lifecycle: experimental
+scope: global
+contentFile: patterns.md

@@ -1,0 +1,6 @@
+# Environment variables and secrets
+.env
+.env.*
+.config/secrets.*
+*.pem
+id_rsa

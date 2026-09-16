@@ -1,0 +1,17 @@
+id: acds.knowledge.source-library
+kind: knowledge
+version: 1.0.1
+owner: acds
+title: Source Library
+description: "Vetted upstream sources for Artifact authoring — official docs, ecosystem references, best-practice material; each entry records what it is good for and its staleness character; keywords: sources, research, references, best practices, skills.sh, provenance."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: LIBRARY.md
+sources:
+  - ref: https://skills.sh
+    retrievedAt: 2026-08-27
+    took: registry shape + which community skills exist as prior art (catalog-wide)
+  - ref: https://agents.md
+    retrievedAt: 2026-08-03
+    took: cross-tool agent-instruction convention (SKILL.md / AGENTS.md layout)

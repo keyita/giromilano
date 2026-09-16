@@ -1,0 +1,19 @@
+# Declarative flow only (RFC-003): steps + produces/consumes edges.
+# Runtime execution (scheduling, retry, human approval) is Control Plane
+# scope (RFC-012) — deliberately absent here.
+
+steps:
+  - agent: acds.agent.architect
+    effort: heavy
+    produces: [design]
+    consumes: [requirements]
+
+  - agent: acds.agent.backend
+    effort: standard
+    produces: [implementation]
+    consumes: [design]
+
+  - agent: acds.agent.tester
+    effort: standard
+    produces: [verification]
+    consumes: [implementation]

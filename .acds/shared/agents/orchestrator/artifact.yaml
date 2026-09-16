@@ -1,0 +1,27 @@
+id: acds.agent.orchestrator
+kind: agent
+version: 1.2.0
+owner: acds
+title: Orchestrator
+description: "Entry agent (reserved alias): routes any request to the best declared workflow, drafts the task, hands off per produces/consumes edges, aggregates results; writes no code or docs itself; keywords: orchestrator, entry agent, routing, handoff, task, aggregate, workflow."
+license: Apache-2.0
+lifecycle: stable
+scope: project
+model: auto
+effort: light
+contentFile: orchestrator.prompt.md
+composes:
+  behaviours:
+    - acds.behaviour.researching-before-changes@^1.0
+  skills:
+  knowledge:
+    - acds.knowledge.source-library@^1.0
+tools: [read, edit, shell, grep, glob, delegate]
+requires:
+  capabilities: []
+produces: [tasks, handoffs, aggregates, status]
+consumes: [requests, workflows, agent-definitions, project-model]
+sources:
+  - ref: "canon: 04-decisions item 1 (review 12c, adopted 2026-08) + RFC-012 CP2/CP6 + RFC-003 Workflows"
+    retrievedAt: 2026-09-06
+    took: the 12c entry-agent behavior verbatim (request→workflow→Task→handoff→aggregate, not a structural super-agent); declared-not-decided dispatch discipline

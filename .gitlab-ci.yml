@@ -31,7 +31,13 @@ hassfest:
 
 pytest:
   stage: test
-  image: python:3.11-slim
+  # HA 2026.2 requires Python >= 3.13.2, so the image has to match the test
+  # set in requirements.test.txt — on 3.11 pip cannot resolve homeassistant.
+  image: python:3.13-slim
+  before_script:
+    # lru-dict 1.3.0 — pinned exactly by HA 2026.2 — ships no cp313 wheel, so
+    # pip compiles it from source and python:slim carries no compiler.
+    - apt-get update -qq && apt-get install -y -qq gcc
   variables:
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   cache:

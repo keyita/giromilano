@@ -1,0 +1,12 @@
+id: acds.skill.refining-plans
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Refining Plans
+description: "Iteratively refine plans until actionable and testable — TDD-shaped, test-first disambiguation; triggers on vague acceptance criteria, untestable requirements, or missing refactor phase; keywords: plan, actionable, TDD, acceptance criteria, disambiguation."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect
