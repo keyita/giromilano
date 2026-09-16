@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Search for a Stop",
-        "description": "Enter a stop name or address to search for (e.g. \"Duomo\", \"Cadorna\"). No account or token is required: data is fetched anonymously from [giromilano.atm.it](https://giromilano.atm.it/).",
+        "description": "Enter a stop name or address to search for (e.g. \"Duomo\", \"Cadorna\"). No account or token is required: data is fetched anonymously from giromilano.atm.it.",
         "data": {
           "query": "Search Query"
         }
       },
       "cookie": {
         "title": "Cookie Fallback",
-        "description": "The ATM API rejected anonymous access from your Home Assistant. As a fallback, open [giromilano.atm.it](https://giromilano.atm.it/) in your browser, press F12 to open the developer tools, go to the Network tab, reload the page, select a request to giromilano.atm.it and copy the full value of its `Cookie` request header, then paste it below. This is normally not needed.",
+        "description": "The ATM API rejected anonymous access from your Home Assistant. As a fallback, open giromilano.atm.it in your browser, press F12 to open the developer tools, go to the Network tab, reload the page, select a request to giromilano.atm.it and copy the full value of its `Cookie` request header, then paste it below. This is normally not needed.",
         "data": {
           "cookie": "Cookie header value"
         }

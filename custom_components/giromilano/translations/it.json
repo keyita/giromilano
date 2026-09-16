@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Cerca una Fermata",
-        "description": "Inserisci il nome di una fermata o un indirizzo da cercare (es. \"Duomo\", \"Cadorna\"). Non è necessario alcun account o token: i dati vengono scaricati anonimamente da [giromilano.atm.it](https://giromilano.atm.it/).",
+        "description": "Inserisci il nome di una fermata o un indirizzo da cercare (es. \"Duomo\", \"Cadorna\"). Non è necessario alcun account o token: i dati vengono scaricati anonimamente da giromilano.atm.it.",
         "data": {
           "query": "Query di Ricerca"
         }
       },
       "cookie": {
         "title": "Fallback Cookie",
-        "description": "L'API ATM ha rifiutato l'accesso anonimo da Home Assistant. Come fallback, apri [giromilano.atm.it](https://giromilano.atm.it/) nel browser, premi F12 per aprire gli strumenti di sviluppo, vai alla scheda Rete, ricarica la pagina, seleziona una richiesta verso giromilano.atm.it e copia l'intero valore dell'intestazione `Cookie`, quindi incollalo qui sotto. Normalmente non è necessario.",
+        "description": "L'API ATM ha rifiutato l'accesso anonimo da Home Assistant. Come fallback, apri giromilano.atm.it nel browser, premi F12 per aprire gli strumenti di sviluppo, vai alla scheda Rete, ricarica la pagina, seleziona una richiesta verso giromilano.atm.it e copia l'intero valore dell'intestazione `Cookie`, quindi incollalo qui sotto. Normalmente non è necessario.",
         "data": {
           "cookie": "Valore dell'intestazione Cookie"
         }
