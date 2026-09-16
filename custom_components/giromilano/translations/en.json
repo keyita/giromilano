@@ -2,17 +2,17 @@
   "config": {
     "step": {
       "user": {
-        "title": "Enter Cookie Token",
-        "description": "Enter the cookie token required for API authentication. You can get this from your browser while visiting the GiroMilano website.",
-        "data": {
-          "cookie": "Cookie Token"
-        }
-      },
-      "search": {
-        "title": "Search for Stops",
-        "description": "Enter a stop name or address to search for.",
+        "title": "Search for a Stop",
+        "description": "Enter a stop name or address to search for (e.g. \"Duomo\", \"Cadorna\"). No account or token is required: data is fetched anonymously from [giromilano.atm.it](https://giromilano.atm.it/).",
         "data": {
           "query": "Search Query"
+        }
+      },
+      "cookie": {
+        "title": "Cookie Fallback",
+        "description": "The ATM API rejected anonymous access from your Home Assistant. As a fallback, open [giromilano.atm.it](https://giromilano.atm.it/) in your browser, press F12 to open the developer tools, go to the Network tab, reload the page, select a request to giromilano.atm.it and copy the full value of its `Cookie` request header, then paste it below. This is normally not needed.",
+        "data": {
+          "cookie": "Cookie header value"
         }
       },
       "select_stop": {
@@ -34,9 +34,9 @@
       }
     },
     "error": {
-      "invalid_cookie": "Invalid cookie token",
+      "invalid_cookie": "The ATM API rejected the request even with this cookie. It may be invalid or expired, or the service is temporarily blocking requests.",
       "cannot_connect": "Error connecting to the ATM API",
-      "no_stops_found": "No stops found for the search query",
+      "no_stops_found": "No stops found for the search query. Try a shorter query with a single keyword.",
       "invalid_stop": "Invalid stop selection"
     },
     "abort": {
@@ -52,7 +52,8 @@
           "line_whitelist": "Line Whitelist (leave empty to include all lines)",
           "scan_interval": "Scan Interval (seconds)",
           "fast_scan_interval": "Fast Scan Interval (seconds)",
-          "fast_mode_entity": "Fast-mode input_boolean entity (leave empty to disable fast mode)"
+          "fast_mode_entity": "Fast-mode input_boolean entity (leave empty to disable fast mode)",
+          "cookie": "Cookie header value (leave empty for anonymous access; only needed if the API blocks anonymous requests)"
         }
       }
     }

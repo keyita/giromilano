@@ -1,3 +1,6 @@
 #!/usr/bin/env bash
+# Run the repo's lint/format pass. Resolves its sibling by path: cmd/ is not on
+# PATH (a devcontainer puts the workspace root there), so a bare `exec lint`
+# failed outright — and would have run an unrelated `lint` had one been on PATH.
 
-exec lint
+exec "$(dirname "$0")/lint"

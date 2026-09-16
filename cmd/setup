@@ -1,7 +1,22 @@
 #!/usr/bin/env bash
+# Bootstrap a dev container. Both devcontainers run this as their
+# postCreateCommand.
 
 set -e
 
 cd "$(dirname "$0")/.."
 
-python3 -m pip install --requirement requirements.txt
+# requirements.txt is the set we would prefer; this repo currently carries only
+# the test set. Try each in turn rather than naming a file that was never here —
+# `pip install -r requirements.txt` on a missing file is what broke setup, and it
+# broke it silently enough that both devcontainers were unusable.
+for req in requirements.txt requirements.test.txt; do
+  if [ -f "$req" ]; then
+    echo "installing from ${req}"
+    python3 -m pip install --requirement "$req"
+    exit 0
+  fi
+done
+
+echo "no requirements.txt or requirements.test.txt in $(pwd) — nothing to install" >&2
+exit 1

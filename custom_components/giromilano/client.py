@@ -1,23 +1,41 @@
 """HTTP client for GiroMilano ATM calls.
 
 All external calls are centralized here to allow unit testing.
+
+The API sits behind an Akamai edge that rejects plain HTTP/1.1 clients,
+so requests are made over HTTP/2 with browser-like headers. No cookie
+is required: anonymous requests pass as long as they look like browser
+traffic. A cookie can still be supplied as a fallback for entries
+configured with one, or if anonymous access ever gets blocked.
 """
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
+from urllib.parse import quote
 
-import aiohttp
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+import httpx
 
 from .const import REQUEST_TIMEOUT
 
 BASE = "https://giromilano.atm.it/proxy.tpportal/api/tpPortal"
 
 _LOGGER = logging.getLogger(__name__)
+
+# The Akamai edge blocks requests that do not look like browser traffic:
+# HTTP/2 plus this full set of headers is what was verified to pass.
+BROWSER_HEADERS: dict[str, str] = {
+    "accept": "application/json, text/plain, */*",
+    "accept-language": "en-US,en;q=0.5",
+    "referer": "https://giromilano.atm.it/",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "user-agent": (
+        "Mozilla/5.0 (X11; Linux x86_64; rv:134.0) Gecko/20100101 Firefox/134.0"
+    ),
+}
 
 
 class CannotConnect(Exception):
@@ -29,53 +47,57 @@ class GiromilanoClient:
 
     def __init__(
         self,
-        hass: HomeAssistant,
-        cookie_token: str,
-        session: aiohttp.ClientSession | None = None,
+        cookie_token: str | None = None,
+        client: httpx.AsyncClient | None = None,
     ) -> None:
-        self.hass = hass
-        self._session = session
+        """Store the optional fallback cookie and optional prebuilt client."""
         self.cookie_token = cookie_token
+        self._client = client
 
     @property
-    def session(self) -> aiohttp.ClientSession:
-        """Return the shared HTTP session, creating a fallback only when none is wired."""
-        if self._session is None:
-            self._session = async_get_clientsession(self.hass)
-        return self._session
+    def client(self) -> httpx.AsyncClient:
+        """Return the HTTP/2 client, creating one lazily on first use."""
+        if self._client is None:
+            self._client = httpx.AsyncClient(http2=True, timeout=REQUEST_TIMEOUT)
+        return self._client
 
     def _headers(self) -> dict[str, str]:
-        """Return headers for API requests."""
-        return {
-            "dnt": "1",
-            "referer": "https://giromilano.atm.it/",
-            "user-agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) "
-                "Gecko/20100101 Firefox/134.0"
-            ),
-            "accept-language": "en-US,en;q=0.5",
-            "accept": "application/json",
-            "pragma": "no-cache",
-            "cache-control": "no-cache",
-            "Cookie": self.cookie_token,
-        }
+        """Return browser-like headers; the cookie rides along when set."""
+        headers = dict(BROWSER_HEADERS)
+        if self.cookie_token:
+            headers["Cookie"] = self.cookie_token
+        return headers
 
-    async def _request_json(self, url: str) -> Any:
-        """Perform a GET and parse JSON, mapping transport errors to CannotConnect."""
+    async def _request_json(self, url: str, *, allow_404: bool = False) -> Any:
+        """Perform a GET and parse JSON, mapping transport errors to CannotConnect.
+
+        A 404 maps to None when allowed: the search endpoint uses it to
+        signal that a query matched nothing, which is not a failure.
+        """
         try:
-            async with asyncio.timeout(REQUEST_TIMEOUT):
-                async with self.session.get(url, headers=self._headers()) as resp:
-                    resp.raise_for_status()
-                    return await resp.json()
-        except (TimeoutError, aiohttp.ClientError) as err:
+            resp = await self.client.get(url, headers=self._headers())
+            if allow_404 and resp.status_code == 404:
+                return None
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.HTTPError as err:
             raise CannotConnect(f"Error requesting {url}: {err}") from err
 
+    async def async_close(self) -> None:
+        """Close the underlying HTTP client; safe to call repeatedly."""
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
+
     async def search_stops(self, query: str) -> list[dict[str, Any]]:
-        """Search stops by query."""
-        stops = await self._request_json(f"{BASE}/tpl/stops/search/{query}")
+        """Search stops by query; no matches is an empty list, not an error."""
+        stops = await self._request_json(
+            f"{BASE}/tpl/stops/search/{quote(query, safe='')}",
+            allow_404=True,
+        )
 
         results = []
-        for stop in stops:
+        for stop in stops or []:
             lines = []
             for line_info in stop.get("Lines", []):
                 if line_info.get("Line") and line_info["Line"].get("LineCode"):

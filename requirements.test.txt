@@ -1,5 +1,7 @@
 # From our manifest.json for our custom component
-aiohttp==3.12.15
+httpx==0.28.1
+h2==4.4.1
+brotli==1.2.0
 
 # Strictly for tests (versions matching pytest-homeassistant-custom-component 0.13.316 / HA 2026.2)
 coverage==7.10.6

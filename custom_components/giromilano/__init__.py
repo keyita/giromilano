@@ -48,9 +48,15 @@ def entry_settings(entry: GiromilanoConfigEntry) -> dict[str, Any]:
 
 async def async_setup_entry(hass: HomeAssistant, entry: GiromilanoConfigEntry) -> bool:
     """Set up GiroMilano from a config entry."""
-    client = GiromilanoClient(hass, entry.data[CONF_COOKIE])
+    client = GiromilanoClient(entry_settings(entry).get(CONF_COOKIE))
     coordinator = GiromilanoUpdateCoordinator(hass, entry, client)
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except Exception:
+        # Do not leak the HTTP/2 pool when setup fails and is retried.
+        await client.async_close()
+        raise
+    entry.async_on_unload(client.async_close)
     entry.runtime_data = GiromilanoRuntimeData(client=client, coordinator=coordinator)
     entry.async_on_unload(entry.add_update_listener(options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

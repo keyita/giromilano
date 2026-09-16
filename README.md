@@ -5,7 +5,9 @@ This allows you to have a schedule of the Tram + Bus lines in your home assistan
 
 ## Prerequisites
 
-1. Get a session Cookie by inspecting your browser while opening the following [link](https://giromilano.atm.it/proxy.tpportal/api/tpPortal/tpl/stops/search/cadorna/)
+None. The integration talks to the ATM GiroMilano API anonymously over HTTP/2 — no account, token, or cookie is needed.
+
+> **Note:** The API sits behind an anti-bot edge (Akamai). If anonymous requests from your Home Assistant ever get blocked, the setup wizard automatically offers a cookie fallback: open [giromilano.atm.it](https://giromilano.atm.it/) in your browser, copy the `Cookie` request header from the developer tools (F12 → Network), and paste it into the wizard. You can also set or renew it later from the integration's **Configure** dialog.
    
 ## Installation
 
@@ -22,10 +24,9 @@ This repo is HACS compatible and can be added in to the custom repositories in H
 
 1. Go to **Settings** → **Devices & Services** → **Add Integration**
 2. Search for "GiroMilano ATM" and select it
-3. Enter the cookie token obtained from your browser
-4. Search for a stop by entering a name or location (e.g., "Duomo", "Cadorna")
-5. Select the stop from the search results
-6. Configure the options:
+3. Search for a stop by entering a name or location (e.g., "Duomo", "Cadorna") — a single keyword works best
+4. Select the stop from the search results
+5. Configure the options:
    - **Line Whitelist**: Optionally select specific lines to monitor (leave empty for all lines)
    - **Create Zone**: Create a zone entity for this stop
    - **Scan Interval**: Regular update interval in seconds (default: 300)
@@ -103,8 +104,9 @@ Use update interval (default 5 min) and enable update interval fast (30 seconds)
 
 ## Troubleshooting
 
-- If no data appears, check your cookie token as it may have expired
-- Verify the API is accessible by visiting the URL in your browser
+- If no data appears, the anti-bot edge may be blocking anonymous requests: set a cookie from your browser via the integration's **Configure** dialog (see the note in Prerequisites)
+- Verify the API is reachable by visiting [this URL](https://giromilano.atm.it/proxy.tpportal/api/tpPortal/tpl/stops/search/cadorna/) in your browser
+- If a search finds nothing, try a shorter query with a single keyword: the API's matcher is picky about multi-word queries
 - Enable debug logging for the integration by adding to configuration.yaml:
 
 ```yaml

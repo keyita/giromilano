@@ -6,7 +6,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 
@@ -28,18 +28,7 @@ from .const import (
     DOMAIN,
 )
 
-STEP_USER_SCHEMA = vol.Schema({vol.Required(CONF_COOKIE): str})
-STEP_SEARCH_SCHEMA = vol.Schema({vol.Required("query"): str})
-
-
-async def validate_cookie(hass: HomeAssistant, cookie: str) -> bool:
-    """Validate the cookie by making a test API call."""
-    client = GiromilanoClient(hass, cookie)
-    try:
-        await client.search_stops("test")
-    except CannotConnect:
-        return False
-    return True
+STEP_COOKIE_SCHEMA = vol.Schema({vol.Required(CONF_COOKIE): str})
 
 
 def stop_label(stop: dict[str, Any]) -> str:
@@ -58,6 +47,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialize the flow state."""
         self.cookie: str | None = None
+        self.query: str | None = None
         self.stops: list[dict[str, Any]] | None = None
         self.selected_stop: dict[str, Any] | None = None
 
@@ -67,48 +57,62 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Create the options flow handler for an existing entry."""
         return OptionsFlow()
 
+    def _search_schema(self) -> vol.Schema:
+        """Search form; the previous query is offered as a suggested value."""
+        return vol.Schema(
+            {vol.Required("query", description={"suggested_value": self.query}): str}
+        )
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """Handle the cookie step."""
-        errors: dict[str, str] = {}
-
+        """Handle the stop search step: anonymous, no token needed."""
         if user_input is not None:
-            cookie = user_input[CONF_COOKIE]
-            if await validate_cookie(self.hass, cookie):
-                self.cookie = cookie
-                return await self.async_step_search()
-            errors["base"] = "invalid_cookie"
+            self.query = user_input["query"]
+            return await self._async_search()
 
         return self.async_show_form(
             step_id="user",
-            data_schema=STEP_USER_SCHEMA,
-            errors=errors,
+            data_schema=self._search_schema(),
         )
 
-    async def async_step_search(
+    async def async_step_cookie(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """Handle the stop search step."""
-        errors: dict[str, str] = {}
-
+        """Handle the cookie fallback shown when anonymous access is blocked."""
         if user_input is not None:
-            client = GiromilanoClient(self.hass, self.cookie)
-            try:
-                self.stops = await client.search_stops(user_input["query"])
-            except CannotConnect:
-                errors["base"] = "cannot_connect"
-            else:
-                if not self.stops:
-                    errors["base"] = "no_stops_found"
-                else:
-                    return await self.async_step_select_stop()
+            self.cookie = user_input[CONF_COOKIE]
+            return await self._async_search()
 
         return self.async_show_form(
-            step_id="search",
-            data_schema=STEP_SEARCH_SCHEMA,
-            errors=errors,
+            step_id="cookie",
+            data_schema=STEP_COOKIE_SCHEMA,
         )
+
+    async def _async_search(self) -> FlowResult:
+        """Search stops; when blocked, fall back to a cookie and retry."""
+        client = GiromilanoClient(self.cookie)
+        try:
+            stops = await client.search_stops(self.query)
+        except CannotConnect:
+            if self.cookie is None:
+                return await self.async_step_cookie()
+            return self.async_show_form(
+                step_id="cookie",
+                data_schema=STEP_COOKIE_SCHEMA,
+                errors={"base": "invalid_cookie"},
+            )
+        finally:
+            await client.async_close()
+
+        if not stops:
+            return self.async_show_form(
+                step_id="user",
+                data_schema=self._search_schema(),
+                errors={"base": "no_stops_found"},
+            )
+        self.stops = stops
+        return await self.async_step_select_stop()
 
     async def async_step_select_stop(
         self, user_input: dict[str, Any] | None = None
@@ -147,21 +151,20 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle the per-stop options step."""
         if user_input is not None:
             stop = self.selected_stop
-            return self.async_create_entry(
-                title=stop_label(stop),
-                data={
-                    CONF_COOKIE: self.cookie,
-                    CONF_STOP_CUSTOMER_CODE: stop["customerCode"],
-                    CONF_STOP_DESCRIPTION: stop["description"],
-                    CONF_STOP_ADDRESS: stop["address"],
-                    CONF_STOP_CODE: stop["code"],
-                    CONF_STOP_LINES: stop.get("lines", []),
-                    CONF_LINE_WHITELIST: user_input[CONF_LINE_WHITELIST],
-                    CONF_CREATE_ZONE: user_input[CONF_CREATE_ZONE],
-                    CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
-                    CONF_FAST_SCAN_INTERVAL: user_input[CONF_FAST_SCAN_INTERVAL],
-                },
-            )
+            data = {
+                CONF_STOP_CUSTOMER_CODE: stop["customerCode"],
+                CONF_STOP_DESCRIPTION: stop["description"],
+                CONF_STOP_ADDRESS: stop["address"],
+                CONF_STOP_CODE: stop["code"],
+                CONF_STOP_LINES: stop.get("lines", []),
+                CONF_LINE_WHITELIST: user_input[CONF_LINE_WHITELIST],
+                CONF_CREATE_ZONE: user_input[CONF_CREATE_ZONE],
+                CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
+                CONF_FAST_SCAN_INTERVAL: user_input[CONF_FAST_SCAN_INTERVAL],
+            }
+            if self.cookie:
+                data[CONF_COOKIE] = self.cookie
+            return self.async_create_entry(title=stop_label(stop), data=data)
 
         # Offer the lines reported by the stop search; details come from the poll
         line_options = {line: line for line in self.selected_stop.get("lines", [])}
@@ -223,6 +226,10 @@ class OptionsFlow(config_entries.OptionsFlow):
                 CONF_FAST_MODE_ENTITY,
                 description={"suggested_value": settings.get(CONF_FAST_MODE_ENTITY)},
             ): vol.Any(None, str),
+            vol.Optional(
+                CONF_COOKIE,
+                description={"suggested_value": settings.get(CONF_COOKIE)},
+            ): str,
         }
 
         return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
