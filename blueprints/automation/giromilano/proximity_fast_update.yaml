@@ -5,7 +5,7 @@ blueprint:
     radius of the stop zone. Hysteresis prevents GPS flapping: fast mode
     engages inside the radius and releases only beyond radius + margin.
   domain: automation
-  source_url: https://github.com/keyita/giromilano
+  source_url: https://github.com/keyita/giromilano/blob/main/blueprints/automation/giromilano/proximity_fast_update.yaml
   input:
     person_entity:
       name: Person

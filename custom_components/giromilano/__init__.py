@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import (
-    DataUpdateCoordinator,
+    TimestampDataUpdateCoordinator,
     UpdateFailed,
 )
 
@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
     LOGGER,
 )
+from .frontend import async_register_card
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
@@ -59,6 +60,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GiromilanoConfigEntry) -
     entry.async_on_unload(client.async_close)
     entry.runtime_data = GiromilanoRuntimeData(client=client, coordinator=coordinator)
     entry.async_on_unload(entry.add_update_listener(options_updated))
+    await async_register_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if entry.data.get(CONF_CREATE_ZONE, False):
         from . import zone
@@ -77,8 +79,13 @@ async def options_updated(hass: HomeAssistant, entry: GiromilanoConfigEntry) -> 
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-class GiromilanoUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Coordinator fetching all lines of one stop in a single API call."""
+class GiromilanoUpdateCoordinator(TimestampDataUpdateCoordinator[dict[str, Any]]):
+    """Coordinator fetching all lines of one stop in a single API call.
+
+    Timestamp-flavoured so entities can report when the stop was last reached
+    successfully, which is the only freshness signal a user gets when polling
+    starts failing.
+    """
 
     config_entry: GiromilanoConfigEntry
 
@@ -106,16 +113,40 @@ class GiromilanoUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(seconds=self.scan_interval),
         )
 
+    @property
+    def fast_mode_active(self) -> bool:
+        """Whether the fast-mode gate is open right now.
+
+        Read from the live entity state rather than cached during the last poll,
+        so what entities report can never disagree with what is polled.
+        """
+        if not self.fast_mode_entity:
+            return False
+        gate = self.hass.states.get(self.fast_mode_entity)
+        return gate is not None and gate.state == "on"
+
+    @property
+    def effective_scan_interval(self) -> int:
+        """Seconds armed for the next poll.
+
+        This is what Home Assistant will actually do, which lags a gate flip by
+        up to one cycle because the interval is reassigned during a poll. It is
+        reported as-is: a single synthesized number would be wrong for up to
+        `scan_interval` seconds after the gate moves.
+        """
+        if interval := self.update_interval:
+            return int(interval.total_seconds())
+        return self.scan_interval
+
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch stop data; adapt cadence to the fast-mode gate."""
-        if (
-            self.fast_mode_entity
-            and (gate := self.hass.states.get(self.fast_mode_entity))
-            and gate.state == "on"
-        ):
-            self.update_interval = timedelta(seconds=self.fast_scan_interval)
-        else:
-            self.update_interval = timedelta(seconds=self.scan_interval)
+        # Assigned before the fetch: the coordinator schedules the next refresh
+        # only after this returns, so the new interval arms the following tick.
+        self.update_interval = timedelta(
+            seconds=(
+                self.fast_scan_interval if self.fast_mode_active else self.scan_interval
+            )
+        )
 
         try:
             return await self.client.get_stop_data(self.stop_customer_code)
