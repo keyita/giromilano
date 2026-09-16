@@ -31,7 +31,9 @@ hassfest:
 
 pytest:
   stage: test
-  image: python:3.11-slim
+  # HA 2026.2 requires Python >= 3.13.2, so the image has to match the test
+  # set in requirements.test.txt — on 3.11 pip cannot resolve homeassistant.
+  image: python:3.13-slim
   variables:
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   cache:
