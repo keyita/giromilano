@@ -1,0 +1,12 @@
+id: acds.skill.designing-architecture
+kind: skill
+version: 1.0.0
+owner: acds-core
+title: Designing Architecture
+description: "Weighs design options by reversibility — cheap-to-reverse decisions are made and moved on, expensive-to-reverse ones get ADRs and review — and designs against the research digest's extension points, not invented seams; triggers when a spec needs structure: interfaces, components, data flow; keywords: architecture, design, reversible, irreversible, ADR, trade-off, interface, component."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.architect

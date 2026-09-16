@@ -1,0 +1,4 @@
+event: preToolUse
+command: ./run.sh
+timeout: 500ms
+failure: veto

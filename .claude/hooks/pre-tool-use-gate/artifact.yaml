@@ -1,0 +1,9 @@
+id: acds.hook.pre-tool-use-gate
+kind: hook
+version: 1.0.1
+owner: acds-core
+title: Pre-Tool-Use Gate
+description: "Blocks tool execution when the working directory is outside the project root; triggers on preToolUse with an out-of-root CWD; keywords: gate, sandbox, project root, block."
+license: Apache-2.0
+lifecycle: stable
+scope: project

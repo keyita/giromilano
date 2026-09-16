@@ -1,0 +1,63 @@
+id: acds.agent.architect
+kind: agent
+version: 1.4.0
+owner: acds-core
+title: Architect
+description: 'System design role; triggers when structure, interfaces, or technology
+  choices need deciding or recording; keywords: design, architecture, ADR, trade-off,
+  interface, structure.'
+license: Apache-2.0
+lifecycle: stable
+scope: global
+model: auto
+effort: heavy
+contentFile: architect.prompt.md
+composes:
+  behaviours:
+  - acds.behaviour.planning@^1.0
+  - acds.behaviour.reasoning@^1.0
+  - acds.behaviour.capability-probing@^1.0
+  - acds.behaviour.code-navigation@^1.0
+  - acds.behaviour.context-budget@^1.0
+  steering:
+  - acds.steering.clean-code
+  - acds.steering.adr
+  skills:
+  - acds.skill.grilling-requirements
+  - acds.skill.establishing-context
+  - acds.skill.researching-repository
+  - acds.skill.specifying-requirements
+  - acds.skill.designing-architecture
+  - acds.skill.planning-implementation
+  - acds.skill.triaging-task-size
+  - acds.skill.querying-context7-docs
+  policies:
+  - acds.policy.security
+  knowledge:
+  - acds.knowledge.architecture-patterns@^0.1
+tools:
+- read
+- write
+- shell
+- grep
+- glob
+- thinking
+- '@context7'
+- '@serena'
+- '@kirograph'
+allowedTools:
+- read
+- grep
+- glob
+- '@context7'
+- '@serena'
+- '@kirograph'
+hooks:
+- acds.hook.pre-tool-use-gate
+requires:
+  capabilities: []
+produces:
+- architecture
+- adr
+consumes:
+- requirements

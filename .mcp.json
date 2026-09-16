@@ -1,0 +1,44 @@
+{
+  "servers": {
+    "context7": {
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
+      "command": "npx",
+      "description": "Up-to-date documentation lookup for libraries and frameworks.",
+      "env": {}
+    },
+    "kirograph": {
+      "args": [
+        "serve",
+        "--mcp"
+      ],
+      "command": "kirograph",
+      "description": "Semantic code graph (graph/repo-map): symbol relationships, call graphs, impact.",
+      "env": {}
+    },
+    "serena": {
+      "args": [
+        "start-mcp-server",
+        "--project-from-cwd",
+        "--context=claude-code"
+      ],
+      "command": "serena",
+      "description": "Symbol-layer code navigation (definitions, references, call paths).",
+      "env": {}
+    },
+    "sonarqube": {
+      "args": [
+        "-y",
+        "sonarqube-mcp-server"
+      ],
+      "command": "npx",
+      "description": "Code quality and security analysis; exposes project metrics.",
+      "env": {
+        "SONARQUBE_TOKEN": "${SONARQUBE_TOKEN}",
+        "SONARQUBE_URL": "${SONARQUBE_URL}"
+      }
+    }
+  }
+}

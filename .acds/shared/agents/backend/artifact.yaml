@@ -1,0 +1,49 @@
+id: acds.agent.backend
+kind: agent
+version: 1.3.0
+owner: acds-core
+title: Backend Developer
+description: 'Backend implementation role; triggers on feature implementation, bug
+  fixes, and API/service changes on the server side; keywords: implement, backend,
+  api, service, fix, refactor.'
+license: Apache-2.0
+lifecycle: stable
+scope: global
+model: auto
+effort: standard
+contentFile: backend.prompt.md
+composes:
+  behaviours:
+  - acds.behaviour.implementation@^1.0
+  - acds.behaviour.capability-probing@^1.0
+  - acds.behaviour.code-navigation@^1.0
+  - acds.behaviour.context-budget@^1.0
+  steering:
+  - acds.steering.clean-code
+  skills:
+  - acds.skill.debugging-systematically@^1.0
+  - acds.skill.querying-context7-docs
+  policies:
+  - acds.policy.security
+tools:
+- read
+- write
+- shell
+- grep
+- glob
+- '@serena'
+- '@kirograph'
+allowedTools:
+- read
+- grep
+- glob
+- '@serena'
+- '@kirograph'
+hooks:
+- acds.hook.pre-tool-use-gate
+requires:
+  capabilities: []
+produces:
+- implementation
+consumes:
+- design

@@ -1,0 +1,14 @@
+id: acds.behaviour.researching-before-changes
+kind: behaviour
+version: 1.0.0
+owner: acds
+title: Researching Before Changes
+description: "Triggers before proposing any catalog/Definition change or new Artifact; check current docs and community practice first; keywords: research, best practice, docs, context7, search, stale."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: researching-before-changes.md
+sources:
+  - ref: "v1 repo: .agents/behaviours/research-before-changes (ported at git ecf24ac)"
+    retrievedAt: 2026-08-28
+    took: method order (docs → community → prior decisions) + failure-modes list
