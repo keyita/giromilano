@@ -174,6 +174,10 @@ class GiromilanoClient:
                     "direction": line_data.get("Direction"),
                     "wait_message": line_data.get("WaitMessage"),
                     "journey_pattern_id": line_data.get("JourneyPatternId"),
+                    # BookletUrl is already an absolute link to the line's PDF
+                    # timetable; the Links[Rel=timetable] Href is relative and
+                    # its base is unverified, so it is deliberately ignored.
+                    "timetable_url": line_data.get("BookletUrl"),
                     "traffic_bulletins": bulletins,
                 }
             )

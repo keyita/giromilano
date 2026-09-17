@@ -2,5 +2,5 @@
   "name": "GiroMilano ATM",
   "render_readme": true,
   "content_in_root": false,
-  "homeassistant": "2024.4.0"
+  "homeassistant": "2024.8.0"
 }

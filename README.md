@@ -27,57 +27,113 @@ This repo is HACS compatible and can be added in to the custom repositories in H
 3. Search for a stop by entering a name or location (e.g., "Duomo", "Cadorna") — a single keyword works best
 4. Select the stop from the search results
 5. Configure the options:
-   - **Line Whitelist**: Optionally select specific lines to monitor (leave empty for all lines)
+   - **Line Whitelist**: Optionally select specific lines to monitor (leave empty for all lines). This only controls which lines get a sensor of their own — the stop entity always reports every line at the stop.
    - **Create Zone**: Create a zone entity for this stop
    - **Scan Interval**: Regular update interval in seconds (default: 300)
    - **Fast Scan Interval**: Rapid update interval in seconds (default: 30)
-   - **Entity ID to enable/disable updates**: Optional input_boolean entity to control updates
-   - **Entity ID to enable/disable fast updates**: Optional input_boolean entity to control fast updates
+   - **Fast-mode input_boolean entity**: Optional `input_boolean` that switches polling to the fast interval while it is `on`
+   - **Cookie**: Leave empty for anonymous access; only needed if the API blocks anonymous requests
+
+### Entities
+
+Each stop becomes one device carrying these entities:
+
+| Entity | What it is |
+| --- | --- |
+| `sensor.<stop>` | **The stop itself.** Its state is the stop name, and its attributes hold every line at the stop (not just the whitelisted ones), the traffic bulletins, the timetable PDF links and the polling cadence. Click it for the full view. |
+| `sensor.<stop>_<line>` | One per whitelisted line and direction: minutes to the next departure. |
+| `sensor.<stop>_last_update` | Diagnostic: when the stop was last fetched successfully. |
+| `sensor.<stop>_refresh_interval` | Diagnostic: the polling interval currently armed, in seconds. |
+| `zone.<stop>` | Created only if **Create Zone** is enabled. |
+
+Entity ids are derived from the device name, so a stop configured as
+`P.za Firenze [5773701]` produces `sensor.p_za_firenze_5773701` for the stop and
+`sensor.p_za_firenze_5773701_p_za_firenze_19` for line 19.
+
+### Reading the states
+
+| State | Meaning |
+| --- | --- |
+| `5` | 5 minutes to the next departure. |
+| `unknown` | The line is running but the API reports prose instead of minutes — read the `wait_message` attribute (`"In arrivo"`, `"ricalcolo"`). |
+| `unavailable` on a line sensor | The line is missing from the latest response, **or** polling is failing. Check `missing_lines` on the stop entity and the age of `sensor.<stop>_last_update` to tell those apart. |
+| `unavailable` on the stop entity | The last poll failed. Both diagnostic entities stay available on purpose, so the freshness of the last good data is always visible. |
 
 ## Usage Examples
+
+### GiroMilano Card
+
+The integration ships its own card and loads it automatically — there is **no**
+Lovelace resource to register. Pick "GiroMilano Card" in the card picker, or:
+
+```yaml
+type: custom:giromilano-card
+stop: sensor.p_za_firenze_5773701
+```
+
+`stop:` renders every line at the stop. The per-line form is still supported:
+
+```yaml
+type: custom:giromilano-card
+entities:
+  - sensor.p_za_firenze_5773701_p_za_firenze_19
+```
+
+Clicking a row opens the stop's detail view: every line, the traffic bulletins,
+the polling cadence, and a button to refresh on demand.
+
+> **Upgrading from 1.1.0?** If you added
+> `/local/community/giromilano/giromilano-card.js` as a Lovelace resource by
+> hand, delete that resource. The file no longer ships under `www/`, so it would
+> 404 — the integration now serves and loads the card itself, and the old
+> resource is not needed.
 
 ### Basic Lovelace Card
 
 ```yaml
 type: entities
-title: ATM Cadorna
+title: ATM P.za Firenze
 entities:
-  - entity: sensor.atm_cadorna_19
-  - entity: sensor.atm_cadorna_1
-  - entity: sensor.atm_cadorna_2
+  - entity: sensor.p_za_firenze_5773701_p_za_firenze_19
+  - entity: sensor.p_za_firenze_5773701_p_za_firenze_48
 ```
 
 ### Glance Card with Multiple Lines
 
 ```yaml
 type: glance
-title: ATM Duomo Lines
+title: ATM P.za Firenze Lines
 entities:
-  - entity: sensor.atm_duomo_1
-    name: Line 1
-  - entity: sensor.atm_duomo_3
-    name: Line 3
-  - entity: sensor.atm_duomo_14
-    name: Line 14
-  - entity: sensor.atm_duomo_m1
-    name: Metro M1
+  - entity: sensor.p_za_firenze_5773701_p_za_firenze_19
+    name: Line 19
+  - entity: sensor.p_za_firenze_5773701_p_za_firenze_57
+    name: Line 57
+  - entity: sensor.p_za_firenze_5773701_p_za_firenze_q78
+    name: Line Q78
 ```
+
+These per-line examples assume the lines are in the whitelist: without a
+whitelist every line at the stop gets a sensor, and with one only the listed
+lines do. The stop entity covers all of them either way.
 
 ### Markdown Card with Traffic Bulletins
 
+The stop entity already consolidates bulletins across lines and strips their
+HTML, so the template needs no cleanup:
+
 ```yaml
 type: markdown
-title: Traffic Bulletins for Line 19
+title: Traffic Bulletins
 content: >
-  {% set line = states.sensor.atm_cadorna_19 %}
-  {% if line.attributes.traffic_bulletins %}
-    {% for bulletin in line.attributes.traffic_bulletins %}
+  {% set stop = 'sensor.p_za_firenze_5773701' %}
+  {% if state_attr(stop, 'traffic_bulletins') %}
+    {% for bulletin in state_attr(stop, 'traffic_bulletins') %}
       ### {{ bulletin.title }}
-      
-      {{ bulletin.body|replace("<p>", "")|replace("</p>", "")|truncate(200) }}
-      
-      *Published: {{ bulletin.publication_date }}*
-      
+
+      {{ bulletin.body }}
+
+      *Lines: {{ bulletin.line_codes | join(', ') }} — published {{ bulletin.publication_date }}*
+
       ---
     {% endfor %}
   {% else %}
@@ -85,22 +141,27 @@ content: >
   {% endif %}
 ```
 
+The per-line `traffic_bulletins` attribute still exists for compatibility, but it
+carries the API's raw HTML — prefer the stop entity's stripped version.
+
 ### Controlling Fast Updates with Automations
 
 Use our blueprint to automatically enable fast updates when approaching a stop:
 
 1. Go to **Configuration** → **Automations & Scenes** → **Blueprints**
 2. Click **Import Blueprint**
-3. Paste the URL: `https://github.com/keyita/giromilano/blob/main/blueprints/automation/proximity_fast_update.yaml`
+3. Paste the URL: `https://github.com/keyita/giromilano/blob/main/blueprints/automation/giromilano/proximity_fast_update.yaml`
 4. Configure the blueprint with your person entity, zone, and helper entity
 
 ## Fair Use Policy
 
-Use update interval (default 5 min) and enable update interval fast (30 seconds) to avoid unnecessary load on the ATM services. Consider implementing these patterns:
+Use the regular update interval (default 5 min) and only switch to the fast
+interval (30 seconds) when it is actually needed, to avoid unnecessary load on
+the ATM services. Consider implementing these patterns:
 
-- Use the proximity blueprint to only activate fast updates when approaching a stop
-- Set up a schedule to disable updates during hours when you don't need them
-- Use the update control entities to manage updates based on your presence or needs
+- Use the proximity blueprint to activate fast updates only while approaching a stop
+- Point the fast-mode helper at a schedule so fast updates are off at night
+- Keep the fast-mode helper off while you are away: a poll costs an API call whether or not anyone reads it
 
 ## Troubleshooting
 
