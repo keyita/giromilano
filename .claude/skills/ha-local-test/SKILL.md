@@ -22,8 +22,13 @@ work in a real Home Assistant", which is the question unit tests cannot answer.
 ```bash
 HA=/home/key/Dev/Private/homeassistant/homeassistant-components-dev/ha-local
 cd /home/key/Dev/Private/homeassistant/giromilano     # the engine resolves the repo from the CWD
+[ -x "$HA" ] || { echo "no ha-local at $HA — no live UAT"; exit 1; }
 "$HA" status giromilano
 ```
+
+Probe before you drive: on a machine without the engine the rest of these
+commands fail as `command not found`, which reads like a broken component rather
+than a missing tool.
 
 `ha-local` is **not** on `PATH` here — there is no `~/.local/bin/ha-local`
 symlink, so `command -v ha-local` fails. Use the absolute path. Run it from the
@@ -83,7 +88,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8124/giromilano/giromi
 ```
 
 Static paths registered through the http component are not auth-gated, so the
-curl works without a session. In the browser, check the console for
+curl works without a session. That URL **404s until a config entry exists** —
+the route is registered from `async_setup_entry`, so an instance whose config
+was purged or freshly seeded serves nothing until the integration is added
+again. A 404 here on a re-onboarded instance is expected, not a regression.
+
+In the browser, check the console for
 `customElements.get('giromilano-card')` and the Network tab for
 `/giromilano/giromilano-card.js?v=<version>`. Then add "GiroMilano Card" from
 the picker, or a manual card with `type: custom:giromilano-card` and
@@ -186,7 +196,8 @@ a different flag (the component repo root) and is not what you want here.
 | `ha-local: command not found` | it is not on `PATH`; use the absolute path in step 1 |
 | config flow rejects the cookie | cookie expired; harvest a fresh one (only reachable when the edge blocks anonymous access) |
 | integration not in the Add Integration list | `Setup failed for custom_components.` in the log |
-| card missing in the picker | the module did not load: check the Network tab for `/giromilano/giromilano-card.js`, and the browser console for an error |
+| card missing in the picker | the module did not load: check the Network tab for `/giromilano/giromilano-card.js`, and the browser console for an error; a 404 with no config entry is expected |
+| no GiroMilano entities after a purge or reseed | the integration is added by hand; seeds carry auth, not `core.config_entries` |
 | card shows old behaviour after an upgrade | hard-reload: the module URL is version-busted and the index is cached in-process |
 | stop search returns nothing | the query is the vendor's search term, not your stop code |
 | sensors never update | check `logs --errors`; the vendor API may be blocking anonymous access |
