@@ -62,7 +62,6 @@ from .const import (
     ATTR_WAIT_MESSAGE,
     ATTRIBUTION,
     CONF_LINE_WHITELIST,
-    CONF_STOP_CODE,
     CONF_STOP_CUSTOMER_CODE,
     CONF_STOP_DESCRIPTION,
     CONF_STOP_LINES,
@@ -75,6 +74,13 @@ _WAIT_MINUTES = re.compile(r"(\d+)\s*min", re.IGNORECASE)
 _HTML_TAG = re.compile(r"<[^>]+>")
 _WHITESPACE = re.compile(r"\s+")
 
+# The vendor answers in words instead of minutes once it has nothing to count
+# down. Only the answers that carry a usable meaning are mapped here; any other
+# one means "no prediction", which is not the same thing as "arriving".
+PROSE_WAIT_MINUTES: dict[str, int] = {
+    "in arrivo": 0,  # at the stop: under two minutes, with no exact count
+}
+
 # Bulletin bodies arrive as 1-4 KB of HTML; the API repeats the same bulletin on
 # every line it affects, so one poll can carry tens of KB of markup.
 BULLETIN_BODY_LIMIT = 300
@@ -83,13 +89,26 @@ BULLETIN_TITLE_LIMIT = 120
 NO_DATA = "—"
 
 
+def _normalize_wait(wait_message: str) -> str:
+    """Case- and whitespace-insensitive form of a vendor wait message."""
+    return _WHITESPACE.sub(" ", wait_message).strip().casefold()
+
+
 def parse_wait_minutes(wait_message: str | None) -> int | None:
-    """Extract numeric minutes from a WaitMessage like '8 min'; None if not numeric."""
+    """Minutes to the next departure; None when the vendor has no prediction.
+
+    "in arrivo" is the vendor saying the vehicle is at the stop — under two
+    minutes, with no exact count — so it maps to 0 and stays a numeric state.
+    That is what makes it trackable in history and what lets a "below 2 minutes"
+    automation fire. It must not be folded into None along with "ricalcolo":
+    that one means the opposite, the vehicle just passed and the forecast is
+    being recomputed, so there genuinely is nothing to count down.
+    """
     if not wait_message:
         return None
     if match := _WAIT_MINUTES.search(wait_message):
         return int(match.group(1))
-    return None
+    return PROSE_WAIT_MINUTES.get(_normalize_wait(wait_message))
 
 
 def line_sensor_key(line: dict[str, Any]) -> str:
@@ -110,8 +129,12 @@ def html_to_text(value: str | None, limit: int = BULLETIN_BODY_LIMIT) -> str:
 
 
 def wait_display(minutes: int | None, wait_message: str | None) -> str:
-    """Human display for one line: minutes when numeric, else the prose message."""
-    if minutes is not None:
+    """Human display for one line: the vendor's own words whenever it used any.
+
+    An "in arrivo" line carries minutes = 0 so that its state stays numeric, but
+    the words say more than "0 min" does, so here they win over the number.
+    """
+    if minutes is not None and wait_message and _WAIT_MINUTES.search(wait_message):
         return f"{minutes} min"
     return html_to_text(wait_message, 40) or NO_DATA
 
@@ -175,12 +198,16 @@ def line_data(line: dict[str, Any]) -> dict[str, Any]:
 
 
 def _stop_device_info(entry: GiromilanoConfigEntry) -> DeviceInfo:
-    """The one device shared by every entity of this stop."""
+    """The one device shared by every entity of this stop.
+
+    Named after the stop's customer code — the one printed on the stop and in the
+    site's URLs. The vendor's numeric POI code names nothing a user ever sees; it
+    still rides along as the stop entity's `stop_code` attribute.
+    """
     stop_description = entry.data[CONF_STOP_DESCRIPTION]
-    stop_code = entry.data.get(CONF_STOP_CODE, entry.data.get(CONF_STOP_CUSTOMER_CODE))
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name=f"{stop_description} [{stop_code}]",
+        name=f"{stop_description} [{entry.data[CONF_STOP_CUSTOMER_CODE]}]",
         manufacturer="ATM Milano",
         model="GiroMilano",
         configuration_url="https://giromilano.atm.it/",
@@ -302,7 +329,7 @@ class GiromilanoDepartureSensor(GiromilanoEntity):
 
     @property
     def native_value(self) -> int | None:
-        """Numeric minutes to departure; unknown when the message is prose."""
+        """Numeric minutes to departure; unknown only when there is no forecast."""
         if (line := self._current_line) is None:
             return None
         return parse_wait_minutes(line.get("wait_message"))
@@ -404,7 +431,7 @@ class GiromilanoStopSensor(GiromilanoEntity):
         }
 
     def _next_departure(self, lines: list[dict[str, Any]]) -> dict[str, Any] | None:
-        """The soonest numeric departure anywhere at the stop."""
+        """The soonest departure anywhere at the stop; arriving counts as 0."""
         candidates = [
             (minutes, line)
             for line in lines

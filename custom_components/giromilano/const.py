@@ -17,7 +17,6 @@ CONF_CREATE_ZONE = "create_zone"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_FAST_SCAN_INTERVAL = "fast_scan_interval"
 CONF_FAST_MODE_ENTITY = "fast_mode_entity"
-CONF_STOP_CODE = "code"
 
 # Defaults
 DEFAULT_SCAN_INTERVAL = 300  # seconds; ATM pushes predictions on checkpoints

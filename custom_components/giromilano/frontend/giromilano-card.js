@@ -13,6 +13,7 @@
 const CARD_TAG = "giromilano-card";
 const MORE_INFO_TAG = "giromilano-more-info";
 const NO_DATA = "—";
+const COUNTDOWN = /\d+\s*min/i;
 
 const STYLES = `
   :host { display: block; }
@@ -74,11 +75,31 @@ function el(tag, className, text) {
   return node;
 }
 
+/**
+ * Whether the API gave a countdown rather than answering in words.
+ *
+ * Mirrors the test in sensor.py's wait_display(): "in arrivo" carries minutes = 0
+ * so that its state stays numeric and trackable, but on screen the words win.
+ */
+function isCountdown(line) {
+  return (
+    line.minutes !== null &&
+    line.minutes !== undefined &&
+    COUNTDOWN.test(line.wait_message || "")
+  );
+}
+
 /** Wait text for a line-shaped object, mirroring wait_display() in sensor.py. */
 function waitText(line) {
-  if (line.minutes !== null && line.minutes !== undefined) return `${line.minutes} min`;
+  if (isCountdown(line)) return `${line.minutes} min`;
   if (line.wait_message) return String(line.wait_message);
   return NO_DATA;
+}
+
+/** Style for the wait cell: a countdown bold, the vendor's words muted. */
+function waitClass(line) {
+  if (isCountdown(line)) return "wait";
+  return line.wait_message ? "wait prose" : "wait none";
 }
 
 /** Compact "how long ago" for an ISO timestamp. */
@@ -153,13 +174,7 @@ function buildLineRow(line, onOpen) {
   // The direction only disambiguates when one line appears twice at the stop.
   const desc = line.line_description || "";
   row.appendChild(el("span", "line-desc", desc));
-  const wait = waitText(line);
-  const waitClass = line.minutes !== null && line.minutes !== undefined
-    ? "wait"
-    : line.wait_message
-      ? "wait prose"
-      : "wait none";
-  row.appendChild(el("span", waitClass, wait));
+  row.appendChild(el("span", waitClass(line), waitText(line)));
   if (line.has_bulletins) row.appendChild(el("span", "alert", "!"));
   if (line.timetable_url) {
     const link = el("a", "link", "PDF");

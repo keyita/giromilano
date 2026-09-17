@@ -46,16 +46,25 @@ Each stop becomes one device carrying these entities:
 | `sensor.<stop>_refresh_interval` | Diagnostic: the polling interval currently armed, in seconds. |
 | `zone.<stop>` | Created only if **Create Zone** is enabled. |
 
-Entity ids are derived from the device name, so a stop configured as
-`P.za Firenze [5773701]` produces `sensor.p_za_firenze_5773701` for the stop and
-`sensor.p_za_firenze_5773701_p_za_firenze_19` for line 19.
+Entity ids are derived from the device name, which carries the stop's **customer
+code** — the one the site shows and uses in its own URLs. A stop registered as
+`P.za Firenze [10989]` produces `sensor.p_za_firenze_10989` for the stop and
+`sensor.p_za_firenze_10989_p_za_firenze_19` for line 19. The vendor's numeric POI
+code (`5779449` for that same stop) names nothing a user ever sees, so it is not
+used for ids; it stays available as the stop entity's `stop_code` attribute.
+
+Entity ids are fixed when the entities are first registered: naming a stop after
+a different code later does not rename them. To adopt these ids on an install
+that predates them, remove and re-add the integration, or rename the entities
+under **Settings → Devices & Services → Entities**.
 
 ### Reading the states
 
 | State | Meaning |
 | --- | --- |
 | `5` | 5 minutes to the next departure. |
-| `unknown` | The line is running but the API reports prose instead of minutes — read the `wait_message` attribute (`"In arrivo"`, `"ricalcolo"`). |
+| `0` | The vehicle is at the stop: the API answered `In arrivo`, its answer for "under two minutes, no exact count". A real countdown, so it is tracked like any other — a `below: 2` automation fires on it. |
+| `unknown` | No forecast at all: the API answered `ricalcolo` (the vehicle just passed and the prediction is being recomputed) or sent nothing for the line. The raw answer is always in the `wait_message` attribute, so `In arrivo` and `ricalcolo` stay distinguishable either way. |
 | `unavailable` on a line sensor | The line is missing from the latest response, **or** polling is failing. Check `missing_lines` on the stop entity and the age of `sensor.<stop>_last_update` to tell those apart. |
 | `unavailable` on the stop entity | The last poll failed. Both diagnostic entities stay available on purpose, so the freshness of the last good data is always visible. |
 
@@ -68,7 +77,7 @@ Lovelace resource to register. Pick "GiroMilano Card" in the card picker, or:
 
 ```yaml
 type: custom:giromilano-card
-stop: sensor.p_za_firenze_5773701
+stop: sensor.p_za_firenze_10989
 ```
 
 `stop:` renders every line at the stop. The per-line form is still supported:
@@ -76,7 +85,7 @@ stop: sensor.p_za_firenze_5773701
 ```yaml
 type: custom:giromilano-card
 entities:
-  - sensor.p_za_firenze_5773701_p_za_firenze_19
+  - sensor.p_za_firenze_10989_p_za_firenze_19
 ```
 
 Clicking a row opens the stop's detail view: every line, the traffic bulletins,
@@ -94,8 +103,8 @@ the polling cadence, and a button to refresh on demand.
 type: entities
 title: ATM P.za Firenze
 entities:
-  - entity: sensor.p_za_firenze_5773701_p_za_firenze_19
-  - entity: sensor.p_za_firenze_5773701_p_za_firenze_48
+  - entity: sensor.p_za_firenze_10989_p_za_firenze_19
+  - entity: sensor.p_za_firenze_10989_p_za_firenze_48
 ```
 
 ### Glance Card with Multiple Lines
@@ -104,11 +113,11 @@ entities:
 type: glance
 title: ATM P.za Firenze Lines
 entities:
-  - entity: sensor.p_za_firenze_5773701_p_za_firenze_19
+  - entity: sensor.p_za_firenze_10989_p_za_firenze_19
     name: Line 19
-  - entity: sensor.p_za_firenze_5773701_p_za_firenze_57
+  - entity: sensor.p_za_firenze_10989_p_za_firenze_57
     name: Line 57
-  - entity: sensor.p_za_firenze_5773701_p_za_firenze_q78
+  - entity: sensor.p_za_firenze_10989_p_za_firenze_q78
     name: Line Q78
 ```
 
@@ -125,7 +134,7 @@ HTML, so the template needs no cleanup:
 type: markdown
 title: Traffic Bulletins
 content: >
-  {% set stop = 'sensor.p_za_firenze_5773701' %}
+  {% set stop = 'sensor.p_za_firenze_10989' %}
   {% if state_attr(stop, 'traffic_bulletins') %}
     {% for bulletin in state_attr(stop, 'traffic_bulletins') %}
       ### {{ bulletin.title }}

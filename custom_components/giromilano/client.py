@@ -116,7 +116,6 @@ class GiromilanoClient:
                     if "Location" in stop
                     else None,
                     "municipality": stop.get("Municipality"),
-                    "code": stop.get("Code"),
                 }
             )
         return results

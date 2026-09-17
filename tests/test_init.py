@@ -31,7 +31,7 @@ BULLETIN = {
     "expiration_date": "2026-09-20T00:00:00",
 }
 
-WAITS = {"19": "8 min", "57": "In arrivo", "Q78": None}
+WAITS = {"19": "8 min", "57": "In arrivo", "48": "ricalcolo", "Q78": None}
 
 
 def _stop_data():
@@ -64,7 +64,6 @@ def _make_entry(**extra):
     data = {
         "customer_code": "10989",
         "description": "P.za Firenze",
-        "code": "12345",
         "lines": ["19"],
         "line_whitelist": [],
         "scan_interval": 300,
@@ -83,7 +82,7 @@ async def test_setup_creates_sensor_and_zone(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    state = hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19")
+    state = hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19")
     assert state is not None
     assert state.state == "8"
 
@@ -101,7 +100,7 @@ async def test_setup_without_zone_opt_in(hass):
         await hass.async_block_till_done()
 
     assert hass.states.get("zone.atm_p_za_firenze") is None
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19") is not None
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19") is not None
 
 
 async def test_setup_with_legacy_cookie_entry(hass):
@@ -114,7 +113,7 @@ async def test_setup_with_legacy_cookie_entry(hass):
         await hass.async_block_till_done()
 
     assert entry.runtime_data.client.cookie_token == "legacy_cookie"
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19") is not None
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19") is not None
 
 
 async def test_fast_mode_gate_switches_cadence(hass):
@@ -144,7 +143,7 @@ async def test_setup_retries_on_transport_error(hass):
         assert await hass.config_entries.async_setup(entry.entry_id) is False
         await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19") is None
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19") is None
 
 
 async def test_unload_closes_the_http_client(hass):
@@ -235,10 +234,10 @@ async def test_stop_sensor_reports_every_line_despite_the_whitelist(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19") is not None
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_57") is None
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19") is not None
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_57") is None
 
-    stop = hass.states.get("sensor.p_za_firenze_12345")
+    stop = hass.states.get("sensor.p_za_firenze_10989")
     assert stop.state == "P.za Firenze"
     assert stop.attributes["stop_code"] == "5328890"
     assert stop.attributes["stop_address"] == "P.za Firenze"
@@ -251,16 +250,17 @@ async def test_stop_sensor_reports_every_line_despite_the_whitelist(hass):
         "57",
         "Q78",
     ]
-    assert [line["minutes"] for line in stop.attributes["lines_data"]] == [8, None, None]
+    assert [line["minutes"] for line in stop.attributes["lines_data"]] == [8, 0, None]
     assert stop.attributes["timetable_urls"] == [
         "https://orari.atm.it/19_10989.pdf",
         "https://orari.atm.it/57_10989.pdf",
         "https://orari.atm.it/Q78_10989.pdf",
     ]
+    # The vehicle at the stop is the soonest departure, and it counts as 0.
     assert stop.attributes["next_departure"] == {
-        "line_code": "19",
-        "wait_message": "8 min",
-        "minutes": 8,
+        "line_code": "57",
+        "wait_message": "In arrivo",
+        "minutes": 0,
     }
     assert stop.attributes["refresh_interval"] == 300
     assert stop.attributes["fast_mode"] is False
@@ -277,7 +277,7 @@ async def test_stop_sensor_consolidates_and_strips_bulletins(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    bulletins = hass.states.get("sensor.p_za_firenze_12345").attributes["traffic_bulletins"]
+    bulletins = hass.states.get("sensor.p_za_firenze_10989").attributes["traffic_bulletins"]
     assert len(bulletins) == 1
     assert bulletins[0]["title"] == "Deviazione linea 19"
     assert bulletins[0]["line_codes"] == ["19", "57", "Q78"]
@@ -308,22 +308,25 @@ async def test_departure_sensor_goes_unavailable_when_its_line_disappears(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert (
-            hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_57").state == "unknown"
-        )
+        # Line 57 answers "In arrivo" here, so it reads as an imminent 0.
+        assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_57").state == "0"
 
         await entry.runtime_data.coordinator.async_refresh()
         await hass.async_block_till_done()
 
     assert (
-        hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_57").state == "unavailable"
+        hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_57").state == "unavailable"
     )
-    assert hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19").state == "8"
-    assert hass.states.get("sensor.p_za_firenze_12345").attributes["missing_lines"] == ["57"]
+    assert hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19").state == "8"
+    assert hass.states.get("sensor.p_za_firenze_10989").attributes["missing_lines"] == ["57"]
 
 
-async def test_prose_wait_stays_unknown_and_available(hass):
-    """'In arrivo' is a real answer, so the entity must not read as unavailable."""
+async def test_arriving_vehicle_is_tracked_as_zero_minutes(hass):
+    """The vendor's arriving answer is a countdown under two minutes, not a gap.
+
+    Reporting it as unknown used to merge it with "ricalcolo", which means the
+    opposite thing: the vehicle just passed and the forecast is being recomputed.
+    """
     with patch(GET_STOP, new=AsyncMock(return_value=_payload(("57",)))):
         entry = _make_entry()
         entry.add_to_hass(hass)
@@ -331,9 +334,23 @@ async def test_prose_wait_stays_unknown_and_available(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    state = hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_57")
-    assert state.state == "unknown"
+    state = hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_57")
+    assert state.state == "0"
     assert state.attributes["wait_message"] == "In arrivo"
+
+
+async def test_recalculated_forecast_stays_unknown_and_available(hass):
+    """"ricalcolo" is a real answer too, so the entity must not read unavailable."""
+    with patch(GET_STOP, new=AsyncMock(return_value=_payload(("48",)))):
+        entry = _make_entry()
+        entry.add_to_hass(hass)
+
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_48")
+    assert state.state == "unknown"
+    assert state.attributes["wait_message"] == "ricalcolo"
 
 
 async def test_failed_poll_keeps_the_diagnostics_reporting(hass):
@@ -357,18 +374,18 @@ async def test_failed_poll_keeps_the_diagnostics_reporting(hass):
     assert coordinator.last_update_success is False
     assert coordinator.last_update_success_time == last_success
 
-    assert hass.states.get("sensor.p_za_firenze_12345").state == "unavailable"
+    assert hass.states.get("sensor.p_za_firenze_10989").state == "unavailable"
     assert (
-        hass.states.get("sensor.p_za_firenze_12345_p_za_firenze_19").state == "unavailable"
+        hass.states.get("sensor.p_za_firenze_10989_p_za_firenze_19").state == "unavailable"
     )
 
-    stale = hass.states.get("sensor.p_za_firenze_12345_last_update")
+    stale = hass.states.get("sensor.p_za_firenze_10989_last_update")
     # Home Assistant renders timestamp states at whole-second resolution.
     assert abs((datetime.fromisoformat(stale.state) - last_success).total_seconds()) < 1
     assert stale.attributes["last_update_success"] is False
     assert stale.attributes["refresh_interval"] == 300
 
-    interval = hass.states.get("sensor.p_za_firenze_12345_refresh_interval")
+    interval = hass.states.get("sensor.p_za_firenze_10989_refresh_interval")
     assert interval.state == "300"
     assert interval.attributes["fast_mode"] is False
 
@@ -384,20 +401,20 @@ async def test_diagnostic_entities_are_typed_correctly(hass):
 
     registry = er.async_get(hass)
 
-    last_update = registry.async_get("sensor.p_za_firenze_12345_last_update")
+    last_update = registry.async_get("sensor.p_za_firenze_10989_last_update")
     assert last_update.entity_category is EntityCategory.DIAGNOSTIC
     assert last_update.unit_of_measurement is None
     assert last_update.original_device_class is SensorDeviceClass.TIMESTAMP
 
-    state = hass.states.get("sensor.p_za_firenze_12345_last_update")
+    state = hass.states.get("sensor.p_za_firenze_10989_last_update")
     assert state.attributes["device_class"] == SensorDeviceClass.TIMESTAMP
     assert "state_class" not in state.attributes
 
-    interval = registry.async_get("sensor.p_za_firenze_12345_refresh_interval")
+    interval = registry.async_get("sensor.p_za_firenze_10989_refresh_interval")
     assert interval.entity_category is EntityCategory.DIAGNOSTIC
     assert interval.unit_of_measurement == "s"
 
-    interval_state = hass.states.get("sensor.p_za_firenze_12345_refresh_interval")
+    interval_state = hass.states.get("sensor.p_za_firenze_10989_refresh_interval")
     assert interval_state.state == "300"
     assert interval_state.attributes["scan_interval"] == 300
     assert interval_state.attributes["fast_scan_interval"] == 30
@@ -415,6 +432,26 @@ async def test_device_links_to_the_giromilano_site(hass):
     device = dr.async_get(hass).async_get_device({(DOMAIN, entry.entry_id)})
     assert device is not None
     assert device.configuration_url == "https://giromilano.atm.it/"
+
+
+async def test_device_is_named_after_the_stop_code_not_the_poi_code(hass):
+    """Entity ids follow the stop's customer code, the one the site shows.
+
+    The vendor's POI code (5328890 in this payload, an internal number no user
+    ever sees) must not leak into the device name, or every entity id built from
+    it becomes unrecognisable next to the stop code.
+    """
+    with patch(GET_STOP, new=AsyncMock(return_value=_payload(("19",)))):
+        entry = _make_entry()
+        entry.add_to_hass(hass)
+
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    device = dr.async_get(hass).async_get_device({(DOMAIN, entry.entry_id)})
+    assert device is not None
+    assert device.name == "P.za Firenze [10989]"
+    assert hass.states.get("sensor.p_za_firenze_10989").attributes["stop_code"] == "5328890"
 
 
 async def test_every_entity_carries_the_more_info_hook(hass):
@@ -449,22 +486,22 @@ async def test_repeated_line_entries_create_a_single_sensor(hass):
     registered = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     # The stop snapshot, the two diagnostics, and one sensor for the duplicated line.
     assert sorted(e.entity_id for e in registered) == [
-        "sensor.p_za_firenze_12345",
-        "sensor.p_za_firenze_12345_last_update",
-        "sensor.p_za_firenze_12345_p_za_firenze_19",
-        "sensor.p_za_firenze_12345_refresh_interval",
+        "sensor.p_za_firenze_10989",
+        "sensor.p_za_firenze_10989_last_update",
+        "sensor.p_za_firenze_10989_p_za_firenze_19",
+        "sensor.p_za_firenze_10989_refresh_interval",
     ]
 
 
-async def test_next_departure_absent_without_numeric_waits(hass):
-    """Prose-only stops have no soonest departure to report."""
-    with patch(GET_STOP, new=AsyncMock(return_value=_payload(("57",)))):
+async def test_next_departure_absent_while_the_forecast_is_recalculated(hass):
+    """A stop whose only answer is "ricalcolo" has no departure to report."""
+    with patch(GET_STOP, new=AsyncMock(return_value=_payload(("48",)))):
         entry = _make_entry()
         entry.add_to_hass(hass)
 
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    stop = hass.states.get("sensor.p_za_firenze_12345")
+    stop = hass.states.get("sensor.p_za_firenze_10989")
     assert stop.attributes["next_departure"] is None
-    assert stop.attributes["summary"] == "57: In arrivo"
+    assert stop.attributes["summary"] == "48: ricalcolo"

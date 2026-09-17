@@ -16,7 +16,6 @@ SEARCH_RESULT = {
     "lines": ["1", "2"],
     "location": {"lat": 45.4, "lon": 9.1},
     "municipality": "Milano",
-    "code": "12345",
 }
 
 OPTIONS_INPUT = {
