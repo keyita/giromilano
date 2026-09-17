@@ -1,20 +1,42 @@
 #!/usr/bin/env bash
+# Run this component in a real Home Assistant, at prod's version, via ha-local.
+#
+#   cmd/run          bring the instance up and show where it is
+#   cmd/run <seed>   ... replaying a saved onboarding first (see `ha-local seed --list`)
+#
+# A seed is only worth passing when the instance's config dir is empty: it copies
+# auth/onboarding into it, and config entries are still added by hand afterwards.
+#
+# ha-local is not installed here; it lives beside this repo. Point HA_LOCAL at it,
+# or put it on PATH.
 
-set -e
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Create config dir if not present
-if [[ ! -d "${PWD}/config" ]]; then
-    mkdir -p "${PWD}/config"
-    hass --config "${PWD}/config" --script ensure_config
+DOMAIN="giromilano"
+ENGINE="${HA_LOCAL:-../homeassistant-components-dev/ha-local}"
+
+if [[ ! -x "$ENGINE" ]]; then
+    ENGINE="$(command -v ha-local || true)"
+fi
+if [[ -z "$ENGINE" || ! -x "$ENGINE" ]]; then
+    echo "cmd/run: no ha-local engine found." >&2
+    echo "  looked at ${HA_LOCAL:-../homeassistant-components-dev/ha-local} and on PATH" >&2
+    echo "  clone ha-local beside this repo, or set HA_LOCAL to its path." >&2
+    exit 1
 fi
 
-# Set the path to custom_components
-## This let's us have the structure we want <root>/custom_components/integration_blueprint
-## while at the same time have Home Assistant configuration inside <root>/config
-## without resulting to symlinks.
-export PYTHONPATH="${PYTHONPATH}:${PWD}/custom_components"
+up=(up --wait)
+if [[ $# -ge 1 ]]; then
+    up+=(--seed "$1")
+fi
 
-# Start Home Assistant
-hass --config "${PWD}/config" --debug
+echo "==> up (seed: ${1:-none})"
+"$ENGINE" "${up[@]}"
+
+echo "==> open this, log in, and add the GiroMilano integration by hand"
+"$ENGINE" url
+
+echo "==> errors from ${DOMAIN} since boot"
+"$ENGINE" logs --errors --component-filter "$DOMAIN"

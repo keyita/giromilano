@@ -48,6 +48,11 @@ First run pulls the image and boots HA: allow a minute or two. It pins the
 container to prod's HA version, so "works here" means "works there". Errors here
 are mount problems, not component problems — read them literally.
 
+`cmd/run` is this block as a repo script: it probes for the engine and then runs
+`up --wait`, `url` and `logs --errors --component-filter giromilano`. Pass a seed
+name when the instance's config dir is empty (`cmd/run test`); it forwards to
+`--seed`.
+
 ### 3. Onboard by hand — once, ever
 
 ```bash
@@ -172,9 +177,11 @@ a different flag (the component repo root) and is not what you want here.
   `/config` — the config entries, the zone, and any dashboard you built while
   testing. `--purge` needs `--yes`; `--fresh` renames the old dir aside. There is
   no undo.
-- **`cmd/run`.** The venv's `hass` is months behind prod and mounts exactly one
-  component. It answers a different question than this skill does; prefer
-  `ha-local up`.
+- **Home Assistant straight from the dev venv.** The venv is months behind prod
+  (2026.2.3 against 2026.8.1) and has no `hass_frontend` wheel, so the card
+  cannot load there at all. `cmd/run` used to start Home Assistant that way from
+  a `config/` inside the repo; it now drives ha-local, and a `hass --config ...`
+  one-liner is not an equivalent substitute for this skill.
 - **Editing files inside `.local/state/ha-local/.../config/`.** The component
   lives in the repo. The state dir is HA's runtime, regenerated and disposable.
 - **Registering the card by hand in Lovelace → Resources.** It is loaded by the
