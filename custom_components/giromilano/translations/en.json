@@ -29,7 +29,10 @@
           "line_whitelist": "Line Whitelist (leave empty to include all lines)",
           "create_zone": "Create Zone Entity",
           "scan_interval": "Scan Interval (seconds)",
-          "fast_scan_interval": "Fast Scan Interval (seconds)"
+          "fast_scan_interval": "Fast Scan Interval (seconds)",
+          "poll_start": "Poll From (leave empty to poll all day)",
+          "poll_until": "Poll Until (leave empty to poll all day)",
+          "stale_after": "Data Stale After (seconds)"
         }
       }
     },
@@ -37,7 +40,8 @@
       "invalid_cookie": "The ATM API rejected the request even with this cookie. It may be invalid or expired, or the service is temporarily blocking requests.",
       "cannot_connect": "Error connecting to the ATM API",
       "no_stops_found": "No stops found for the search query. Try a shorter query with a single keyword.",
-      "invalid_stop": "Invalid stop selection"
+      "invalid_stop": "Invalid stop selection",
+      "stale_after_below_scan_interval": "Data Stale After must be longer than the Scan Interval, or every reading would expire before the next poll replaces it."
     },
     "abort": {
       "already_configured": "This stop is already configured"
@@ -47,15 +51,20 @@
     "step": {
       "init": {
         "title": "Stop Options",
-        "description": "Line whitelist, polling cadences, fast-mode helper and cookie renewal.",
+        "description": "Line whitelist, polling cadences, the daily polling window and cookie renewal. A stop polled outside the window is read only when something asks for it.",
         "data": {
           "line_whitelist": "Line Whitelist (leave empty to include all lines)",
           "scan_interval": "Scan Interval (seconds)",
           "fast_scan_interval": "Fast Scan Interval (seconds)",
-          "fast_mode_entity": "Fast-mode input_boolean entity (leave empty to disable fast mode)",
+          "poll_start": "Poll From (leave empty to poll all day)",
+          "poll_until": "Poll Until (leave empty to poll all day)",
+          "stale_after": "Data Stale After (seconds)",
           "cookie": "Cookie header value (leave empty for anonymous access; only needed if the API blocks anonymous requests)"
         }
       }
+    },
+    "error": {
+      "stale_after_below_scan_interval": "Data Stale After must be longer than the Scan Interval, or every reading would expire before the next poll replaces it."
     }
   }
 }

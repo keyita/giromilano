@@ -87,3 +87,42 @@ def test_asset_defines_the_element_the_entities_advertise():
     source = _CARD_PATH.read_text(encoding="utf-8")
 
     assert f'const MORE_INFO_TAG = "{MORE_INFO_ELEMENT}"' in source
+
+
+def test_unavailable_notice_names_the_pause_and_keeps_a_refresh():
+    """The unavailable branch must distinguish a pause from an outage.
+
+    Both states look the same from the stop entity alone — its attributes are
+    gone by then — so the notice has to say which it is, from the diagnostics
+    that keep reporting, and it has to keep offering the forced read that works
+    while polling is off.
+    """
+    source = _CARD_PATH.read_text(encoding="utf-8")
+
+    # The lookups go through the device registry, by original name, the way
+    # binary_sensor.py and sensor.py register them.
+    assert 'const POLLING_ACTIVE_NAME = "Polling active"' in source
+    assert 'const LAST_UPDATE_NAME = "Last update"' in source
+    assert "findDeviceEntity" in source
+    # A paused stop is named as such, with the window that holds it back.
+    assert "outside the" in source
+    assert "Polling is switched off for this stop" in source
+    # The failing-API branch names the age of what it still has.
+    assert "No recent data" in source
+    # And both keep the one control that still works while paused.
+    assert '"Refresh now"' in source
+    assert '"update_entity"' in source
+
+
+def test_cadence_line_names_a_paused_stop():
+    """No armed interval renders as a pause, not as a missing line."""
+    source = _CARD_PATH.read_text(encoding="utf-8")
+
+    assert '"polling paused"' in source
+
+
+def test_line_rows_lead_with_the_destination():
+    """A line row reads where the vehicle is going, falling back to the label."""
+    source = _CARD_PATH.read_text(encoding="utf-8")
+
+    assert "line.destination || line.line_description" in source
