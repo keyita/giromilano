@@ -8,6 +8,6 @@
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/keyita/giromilano/issues",
-  "requirements": ["httpx==0.28.1", "h2>=4.3.0,<5", "brotli==1.2.0"],
+  "requirements": ["httpx==0.28.1", "h2>=4.3.0,<5", "brotli>=1.2.1,<2"],
   "version": "1.4.0"
 }
