@@ -116,7 +116,6 @@ class GiromilanoClient:
                     if "Location" in stop
                     else None,
                     "municipality": stop.get("Municipality"),
-                    "code": stop.get("Code"),
                 }
             )
         return results
@@ -187,3 +186,31 @@ class GiromilanoClient:
             "lines": lines,
             "traffic_bulletins": all_bulletins,
         }
+
+    async def get_journey_destination(self, journey_pattern_id: str) -> str | None:
+        """Where a journey pattern ends: its last stop, for one (line, direction).
+
+        The stop payload carries only ``Direction`` as 0/1, a code with no
+        human meaning, and the line's description lists the route's two termini
+        in a free-form string ("N57 - Quarto Oggiaro - Cairoli M1"), so neither
+        can be read as a headsign. The pattern's own stop list is ordered, and
+        its last entry is where the vehicle is going.
+
+        The payload is fetched once per entry setup, never per poll, and it is
+        allowed to fail: a pattern the API does not know (some lines answer 404)
+        simply has no destination.
+
+        A body that is not JSON — an edge interstitial served with a 200 — is
+        treated the same way. This call only decorates other data, and failing
+        it must not cost the user an integration that polls perfectly well.
+        """
+        path = quote(journey_pattern_id, safe="")
+        try:
+            pattern = await self._request_json(f"{BASE}/tpl/journeyPatterns/{path}")
+        except (CannotConnect, ValueError) as err:
+            _LOGGER.debug("No destination for %s: %s", journey_pattern_id, err)
+            return None
+
+        stops = (pattern or {}).get("Stops") or []
+        last = stops[-1].get("Description") if stops else None
+        return last

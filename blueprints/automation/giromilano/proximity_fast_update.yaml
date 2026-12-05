@@ -1,9 +1,9 @@
 blueprint:
   name: ATM GiroMilano Fast Update on Proximity
   description: >
-    Toggle fast update for ATM GiroMilano when a person enters the trigger
-    radius of the stop zone. Hysteresis prevents GPS flapping: fast mode
-    engages inside the radius and releases only beyond radius + margin.
+    Poll a GiroMilano stop fast while a person is inside its zone, and release
+    it when they leave. The zone's own radius is what arms the gate, so make it
+    the distance at which the predictions start to matter.
   domain: automation
   source_url: https://github.com/keyita/giromilano/blob/main/blueprints/automation/giromilano/proximity_fast_update.yaml
   input:
@@ -15,87 +15,56 @@ blueprint:
           filter:
             domain: person
     proximity_zone:
-      name: Zone
-      description: The stop zone (used as the distance anchor)
+      name: Stop zone
+      description: >
+        The zone around the stop. Choose the zone the integration can create for
+        it, or your own.
       selector:
         entity:
           filter:
             domain: zone
-    proximity_distance:
-      name: Activation distance
-      description: Distance in meters inside which fast updates engage
-      default: 500
-      selector:
-        number:
-          min: 100
-          max: 2000
-          unit_of_measurement: m
-          mode: slider
-          step: 100
-    hysteresis_margin:
-      name: Hysteresis margin
+    fast_mode_entity:
+      name: Fast-mode gate
       description: >
-        Fast mode releases only beyond activation distance + this margin,
-        so GPS jitter around the threshold does not flap the cadence.
-      default: 100
-      selector:
-        number:
-          min: 0
-          max: 1000
-          unit_of_measurement: m
-          mode: slider
-          step: 50
-    helper_entity:
-      name: Fast-mode helper
-      description: >
-        input_boolean helper toggled by this automation. Create it once in
-        Settings > Devices & Services > Helpers, then select it here and in
-        the integration's options for the stop.
+        The stop's fast-mode switch (switch.<stop>_fast_mode), which the
+        integration creates for every stop. An input_boolean helper is accepted
+        too, for gating the cadence from something other than a switch.
       selector:
         entity:
           filter:
-            domain: input_boolean
+            domain:
+              - switch
+              - input_boolean
 
 trigger:
-  - platform: state
+  - platform: zone
     entity_id: !input person_entity
+    zone: !input proximity_zone
+    event: enter
+    id: enter
+  - platform: zone
+    entity_id: !input person_entity
+    zone: !input proximity_zone
+    event: leave
+    id: leave
 
 condition: []
 
 action:
-  - variables:
-      proximity_distance: !input proximity_distance
-      hysteresis_margin: !input hysteresis_margin
-      zone_entity: !input proximity_zone
-      person_entity: !input person_entity
-      helper_entity: !input helper_entity
   - choose:
-      # Activate strictly inside the radius
       - conditions:
-          - condition: template
-            value_template: >
-              {% set distance_m = distance_m_to_zone(person_entity, zone_entity) %}
-              {{ distance_m is not none and distance_m < proximity_distance }}
+          - condition: trigger
+            id: enter
         sequence:
-          - if:
-              - condition: template
-                value_template: "{{ is_state(helper_entity, 'off') }}"
-            then:
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: !input helper_entity
-    # Release only beyond radius + margin (hysteresis upper bound)
+          # The generic service on purpose: it reaches switch.turn_on and
+          # input_boolean.turn_on alike, so one gate selection covers both.
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input fast_mode_entity
       - conditions:
-          - condition: template
-            value_template: >
-              {% set distance_m = distance_m_to_zone(person_entity, zone_entity) %}
-              {{ distance_m is not none
-                 and distance_m > proximity_distance + hysteresis_margin }}
+          - condition: trigger
+            id: leave
         sequence:
-          - if:
-              - condition: template
-                value_template: "{{ is_state(helper_entity, 'on') }}"
-            then:
-              - action: input_boolean.turn_off
-                target:
-                  entity_id: !input helper_entity
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input fast_mode_entity

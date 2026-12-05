@@ -1,0 +1,6 @@
+{
+  "mounts": [
+    "custom_components/giromilano:/config/custom_components/giromilano",
+    "blueprints/automation/giromilano:/config/blueprints/automation/giromilano"
+  ]
+}

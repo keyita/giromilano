@@ -22,8 +22,13 @@ work in a real Home Assistant", which is the question unit tests cannot answer.
 ```bash
 HA=/home/key/Dev/Private/homeassistant/homeassistant-components-dev/ha-local
 cd /home/key/Dev/Private/homeassistant/giromilano     # the engine resolves the repo from the CWD
+[ -x "$HA" ] || { echo "no ha-local at $HA — no live UAT"; exit 1; }
 "$HA" status giromilano
 ```
+
+Probe before you drive: on a machine without the engine the rest of these
+commands fail as `command not found`, which reads like a broken component rather
+than a missing tool.
 
 `ha-local` is **not** on `PATH` here — there is no `~/.local/bin/ha-local`
 symlink, so `command -v ha-local` fails. Use the absolute path. Run it from the
@@ -42,6 +47,11 @@ anything in this repo or by `meta.json` — read it there to know what you teste
 First run pulls the image and boots HA: allow a minute or two. It pins the
 container to prod's HA version, so "works here" means "works there". Errors here
 are mount problems, not component problems — read them literally.
+
+`cmd/run` is this block as a repo script: it probes for the engine and then runs
+`up --wait`, `url` and `logs --errors --component-filter giromilano`. Pass a seed
+name when the instance's config dir is empty (`cmd/run test`); it forwards to
+`--seed`.
 
 ### 3. Onboard by hand — once, ever
 
@@ -83,7 +93,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8124/giromilano/giromi
 ```
 
 Static paths registered through the http component are not auth-gated, so the
-curl works without a session. In the browser, check the console for
+curl works without a session. That URL **404s until a config entry exists** —
+the route is registered from `async_setup_entry`, so an instance whose config
+was purged or freshly seeded serves nothing until the integration is added
+again. A 404 here on a re-onboarded instance is expected, not a regression.
+
+In the browser, check the console for
 `customElements.get('giromilano-card')` and the Network tab for
 `/giromilano/giromilano-card.js?v=<version>`. Then add "GiroMilano Card" from
 the picker, or a manual card with `type: custom:giromilano-card` and
@@ -162,9 +177,11 @@ a different flag (the component repo root) and is not what you want here.
   `/config` — the config entries, the zone, and any dashboard you built while
   testing. `--purge` needs `--yes`; `--fresh` renames the old dir aside. There is
   no undo.
-- **`cmd/run`.** The venv's `hass` is months behind prod and mounts exactly one
-  component. It answers a different question than this skill does; prefer
-  `ha-local up`.
+- **Home Assistant straight from the dev venv.** The venv is months behind prod
+  (2026.2.3 against 2026.8.1) and has no `hass_frontend` wheel, so the card
+  cannot load there at all. `cmd/run` used to start Home Assistant that way from
+  a `config/` inside the repo; it now drives ha-local, and a `hass --config ...`
+  one-liner is not an equivalent substitute for this skill.
 - **Editing files inside `.local/state/ha-local/.../config/`.** The component
   lives in the repo. The state dir is HA's runtime, regenerated and disposable.
 - **Registering the card by hand in Lovelace → Resources.** It is loaded by the
@@ -186,7 +203,8 @@ a different flag (the component repo root) and is not what you want here.
 | `ha-local: command not found` | it is not on `PATH`; use the absolute path in step 1 |
 | config flow rejects the cookie | cookie expired; harvest a fresh one (only reachable when the edge blocks anonymous access) |
 | integration not in the Add Integration list | `Setup failed for custom_components.` in the log |
-| card missing in the picker | the module did not load: check the Network tab for `/giromilano/giromilano-card.js`, and the browser console for an error |
+| card missing in the picker | the module did not load: check the Network tab for `/giromilano/giromilano-card.js`, and the browser console for an error; a 404 with no config entry is expected |
+| no GiroMilano entities after a purge or reseed | the integration is added by hand; seeds carry auth, not `core.config_entries` |
 | card shows old behaviour after an upgrade | hard-reload: the module URL is version-busted and the index is cached in-process |
 | stop search returns nothing | the query is the vendor's search term, not your stop code |
 | sensors never update | check `logs --errors`; the vendor API may be blocking anonymous access |

@@ -29,7 +29,10 @@
           "line_whitelist": "Lista consentita linee (lascia vuoto per includere tutte le linee)",
           "create_zone": "Crea Entità Zona",
           "scan_interval": "Intervallo di Scansione (secondi)",
-          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)"
+          "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)",
+          "poll_start": "Interroga Dalle (lascia vuoto per interrogare tutto il giorno)",
+          "poll_until": "Interroga Fino Alle (lascia vuoto per interrogare tutto il giorno)",
+          "stale_after": "Dati Obsoleti Dopo (secondi)"
         }
       }
     },
@@ -37,7 +40,8 @@
       "invalid_cookie": "L'API ATM ha rifiutato la richiesta anche con questo cookie. Potrebbe essere non valido o scaduto, oppure il servizio sta temporaneamente bloccando le richieste.",
       "cannot_connect": "Errore di connessione all'API ATM",
       "no_stops_found": "Nessuna fermata trovata per la query. Prova una query più corta con una sola parola chiave.",
-      "invalid_stop": "Selezione fermata non valida"
+      "invalid_stop": "Selezione fermata non valida",
+      "stale_after_below_scan_interval": "Dati Obsoleti Dopo deve essere maggiore dell'Intervallo di Scansione, altrimenti ogni lettura scadrebbe prima che la successiva la sostituisca."
     },
     "abort": {
       "already_configured": "Questa fermata è già configurata"
@@ -47,15 +51,20 @@
     "step": {
       "init": {
         "title": "Opzioni Fermata",
-        "description": "Lista linee, intervalli di aggiornamento, helper modalità rapida e rinnovo cookie.",
+        "description": "Lista linee, intervalli di aggiornamento, finestra di interrogazione giornaliera e rinnovo cookie. Fuori dalla finestra la fermata viene letta solo su richiesta.",
         "data": {
           "line_whitelist": "Lista consentita linee (lascia vuoto per includere tutte le linee)",
           "scan_interval": "Intervallo di Scansione (secondi)",
           "fast_scan_interval": "Intervallo di Scansione Rapido (secondi)",
-          "fast_mode_entity": "Entità input_boolean modalità rapida (vuoto per disabilitare)",
+          "poll_start": "Interroga Dalle (lascia vuoto per interrogare tutto il giorno)",
+          "poll_until": "Interroga Fino Alle (lascia vuoto per interrogare tutto il giorno)",
+          "stale_after": "Dati Obsoleti Dopo (secondi)",
           "cookie": "Valore cookie (lascia vuoto per accesso anonimo; serve solo se l'API blocca le richieste anonime)"
         }
       }
+    },
+    "error": {
+      "stale_after_below_scan_interval": "Dati Obsoleti Dopo deve essere maggiore dell'Intervallo di Scansione, altrimenti ogni lettura scadrebbe prima che la successiva la sostituisca."
     }
   }
 }
