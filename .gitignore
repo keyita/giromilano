@@ -10,3 +10,6 @@ __pycache__
 .config/secrets.*
 *.pem
 id_rsa
+.kirograph/
+
+/assets/
