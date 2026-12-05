@@ -25,12 +25,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import EntityCategory, UnitOfTime
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import GiromilanoConfigEntry, GiromilanoUpdateCoordinator
+from . import GiromilanoConfigEntry, GiromilanoUpdateCoordinator, stop_device_info
 from .const import (
+    ATTR_DESTINATION,
     ATTR_DIRECTION,
     ATTR_FAST_MODE,
     ATTR_FAST_SCAN_INTERVAL,
@@ -49,8 +49,12 @@ from .const import (
     ATTR_MISSING_LINES,
     ATTR_MUNICIPALITY,
     ATTR_NEXT_DEPARTURE,
+    ATTR_POLLING_ACTIVE,
+    ATTR_POLL_WINDOW_START,
+    ATTR_POLL_WINDOW_UNTIL,
     ATTR_REFRESH_INTERVAL,
     ATTR_SCAN_INTERVAL,
+    ATTR_STALE_AFTER,
     ATTR_STOP_ADDRESS,
     ATTR_STOP_CODE,
     ATTR_STOP_CUSTOMER_CODE,
@@ -62,9 +66,6 @@ from .const import (
     ATTR_WAIT_MESSAGE,
     ATTRIBUTION,
     CONF_LINE_WHITELIST,
-    CONF_STOP_CODE,
-    CONF_STOP_CUSTOMER_CODE,
-    CONF_STOP_DESCRIPTION,
     CONF_STOP_LINES,
     DOMAIN,
     MORE_INFO_ATTRIBUTE,
@@ -75,6 +76,13 @@ _WAIT_MINUTES = re.compile(r"(\d+)\s*min", re.IGNORECASE)
 _HTML_TAG = re.compile(r"<[^>]+>")
 _WHITESPACE = re.compile(r"\s+")
 
+# The vendor answers in words instead of minutes once it has nothing to count
+# down. Only the answers that carry a usable meaning are mapped here; any other
+# one means "no prediction", which is not the same thing as "arriving".
+PROSE_WAIT_MINUTES: dict[str, int] = {
+    "in arrivo": 0,  # at the stop: under two minutes, with no exact count
+}
+
 # Bulletin bodies arrive as 1-4 KB of HTML; the API repeats the same bulletin on
 # every line it affects, so one poll can carry tens of KB of markup.
 BULLETIN_BODY_LIMIT = 300
@@ -83,13 +91,26 @@ BULLETIN_TITLE_LIMIT = 120
 NO_DATA = "—"
 
 
+def _normalize_wait(wait_message: str) -> str:
+    """Case- and whitespace-insensitive form of a vendor wait message."""
+    return _WHITESPACE.sub(" ", wait_message).strip().casefold()
+
+
 def parse_wait_minutes(wait_message: str | None) -> int | None:
-    """Extract numeric minutes from a WaitMessage like '8 min'; None if not numeric."""
+    """Minutes to the next departure; None when the vendor has no prediction.
+
+    "in arrivo" is the vendor saying the vehicle is at the stop — under two
+    minutes, with no exact count — so it maps to 0 and stays a numeric state.
+    That is what makes it trackable in history and what lets a "below 2 minutes"
+    automation fire. It must not be folded into None along with "ricalcolo":
+    that one means the opposite, the vehicle just passed and the forecast is
+    being recomputed, so there genuinely is nothing to count down.
+    """
     if not wait_message:
         return None
     if match := _WAIT_MINUTES.search(wait_message):
         return int(match.group(1))
-    return None
+    return PROSE_WAIT_MINUTES.get(_normalize_wait(wait_message))
 
 
 def line_sensor_key(line: dict[str, Any]) -> str:
@@ -110,8 +131,12 @@ def html_to_text(value: str | None, limit: int = BULLETIN_BODY_LIMIT) -> str:
 
 
 def wait_display(minutes: int | None, wait_message: str | None) -> str:
-    """Human display for one line: minutes when numeric, else the prose message."""
-    if minutes is not None:
+    """Human display for one line: the vendor's own words whenever it used any.
+
+    An "in arrivo" line carries minutes = 0 so that its state stays numeric, but
+    the words say more than "0 min" does, so here they win over the number.
+    """
+    if minutes is not None and wait_message and _WAIT_MINUTES.search(wait_message):
         return f"{minutes} min"
     return html_to_text(wait_message, 40) or NO_DATA
 
@@ -160,31 +185,23 @@ def consolidate_bulletins(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
-def line_data(line: dict[str, Any]) -> dict[str, Any]:
-    """Machine-shaped view of one line, for templates and the card."""
+def line_data(line: dict[str, Any], destination: str | None) -> dict[str, Any]:
+    """Machine-shaped view of one line, for templates and the card.
+
+    The destination is passed in rather than read from the line: it is resolved
+    once per setup, from the journey pattern, and lives on the coordinator.
+    """
     return {
         ATTR_LINE_CODE: line.get("line_code"),
         ATTR_LINE_DESCRIPTION: line.get("line_description"),
         ATTR_DIRECTION: line.get("direction"),
+        ATTR_DESTINATION: destination,
         ATTR_WAIT_MESSAGE: line.get("wait_message"),
         ATTR_MINUTES: parse_wait_minutes(line.get("wait_message")),
         ATTR_JOURNEY_PATTERN_ID: line.get("journey_pattern_id"),
         ATTR_TIMETABLE_URL: line.get("timetable_url"),
         "has_bulletins": bool(line.get("traffic_bulletins")),
     }
-
-
-def _stop_device_info(entry: GiromilanoConfigEntry) -> DeviceInfo:
-    """The one device shared by every entity of this stop."""
-    stop_description = entry.data[CONF_STOP_DESCRIPTION]
-    stop_code = entry.data.get(CONF_STOP_CODE, entry.data.get(CONF_STOP_CUSTOMER_CODE))
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=f"{stop_description} [{stop_code}]",
-        manufacturer="ATM Milano",
-        model="GiroMilano",
-        configuration_url="https://giromilano.atm.it/",
-    )
 
 
 async def async_setup_entry(
@@ -236,7 +253,18 @@ class GiromilanoEntity(CoordinatorEntity[GiromilanoUpdateCoordinator], SensorEnt
         """Initialize the entity against its entry and stop device."""
         super().__init__(coordinator)
         self.entry = entry
-        self._attr_device_info = _stop_device_info(entry)
+        self._attr_device_info = stop_device_info(entry)
+
+    @property
+    def available(self) -> bool:
+        """Whether the newest reading is still usable.
+
+        Deliberately not the last poll's outcome: a single failed call must not
+        blank a dashboard that showed correct times a minute ago, and a stop
+        held back by a gate is the same thing seen from the data's side. The
+        reading ages out instead, and that is what the stale window is for.
+        """
+        return self.coordinator.data_is_fresh
 
     @property
     def giromilano_attributes(self) -> dict[str, Any]:
@@ -275,9 +303,10 @@ class GiromilanoDepartureSensor(GiromilanoEntity):
         self.sensor_key = line_sensor_key(line)
         self.line_code = line.get("line_code")
 
-        stop_description = entry.data[CONF_STOP_DESCRIPTION]
         self._attr_unique_id = f"{entry.entry_id}_{self.sensor_key}"
-        self._attr_name = f"{stop_description} {line.get('line_code')}"
+        # The device already carries the stop name, so repeating it here would
+        # read as "P.za Firenze [10989] P.za Firenze 19" in every card and dialog.
+        self._attr_name = f"Line {line.get('line_code')}"
 
     @property
     def _current_line(self) -> dict[str, Any] | None:
@@ -291,7 +320,7 @@ class GiromilanoDepartureSensor(GiromilanoEntity):
     def available(self) -> bool:
         """Unavailable once the line is gone, not merely without a prediction.
 
-        A failed poll is already mirrored by the coordinator. A line that
+        Stale data is already mirrored by the base class. A line that
         disappeared from an otherwise fresh payload is the second case, and it
         used to sit at ``unknown`` forever, indistinguishable from "no bus in
         the next few minutes". Home Assistant drops every attribute of an
@@ -302,19 +331,25 @@ class GiromilanoDepartureSensor(GiromilanoEntity):
 
     @property
     def native_value(self) -> int | None:
-        """Numeric minutes to departure; unknown when the message is prose."""
+        """Numeric minutes to departure; unknown only when there is no forecast."""
         if (line := self._current_line) is None:
             return None
         return parse_wait_minutes(line.get("wait_message"))
 
     @property
     def giromilano_attributes(self) -> dict[str, Any]:
-        """Raw WaitMessage prose and line metadata ride as attributes."""
+        """Raw WaitMessage prose and line metadata ride as attributes.
+
+        ``direction`` is ATM's own 0/1 code, kept because automations and the
+        card use it to tell the two directions of a line apart; ``destination``
+        is the terminus it stands for, which is what a human wants to read.
+        """
         line = self._current_line or {}
         return {
             ATTR_LINE_CODE: line.get("line_code"),
             ATTR_LINE_DESCRIPTION: line.get("line_description"),
             ATTR_DIRECTION: line.get("direction"),
+            ATTR_DESTINATION: self.coordinator.destination_for(line),
             ATTR_WAIT_MESSAGE: line.get("wait_message"),
             ATTR_TRAFFIC_BULLETINS: line.get("traffic_bulletins", []),
             ATTR_JOURNEY_PATTERN_ID: line.get("journey_pattern_id"),
@@ -389,6 +424,10 @@ class GiromilanoStopSensor(GiromilanoEntity):
             ATTR_SCAN_INTERVAL: coordinator.scan_interval,
             ATTR_FAST_SCAN_INTERVAL: coordinator.fast_scan_interval,
             ATTR_FAST_MODE: coordinator.fast_mode_active,
+            ATTR_POLLING_ACTIVE: coordinator.polling_active,
+            ATTR_POLL_WINDOW_START: coordinator.poll_window_start,
+            ATTR_POLL_WINDOW_UNTIL: coordinator.poll_window_until,
+            ATTR_STALE_AFTER: coordinator.stale_after,
             ATTR_LAST_UPDATE: last_update.isoformat() if last_update else None,
             ATTR_MISSING_LINES: self._missing_lines(lines),
             ATTR_SUMMARY: stop_summary(lines),
@@ -396,7 +435,10 @@ class GiromilanoStopSensor(GiromilanoEntity):
                 f"{line.get('line_code')} {line.get('line_description') or ''}".strip()
                 for line in sorted(lines, key=line_sort_key)
             ],
-            ATTR_LINES_DATA: [line_data(line) for line in sorted(lines, key=line_sort_key)],
+            ATTR_LINES_DATA: [
+                line_data(line, coordinator.destination_for(line))
+                for line in sorted(lines, key=line_sort_key)
+            ],
             ATTR_TIMETABLE_URLS: [
                 url for line in lines if (url := line.get("timetable_url"))
             ],
@@ -404,7 +446,7 @@ class GiromilanoStopSensor(GiromilanoEntity):
         }
 
     def _next_departure(self, lines: list[dict[str, Any]]) -> dict[str, Any] | None:
-        """The soonest numeric departure anywhere at the stop."""
+        """The soonest departure anywhere at the stop; arriving counts as 0."""
         candidates = [
             (minutes, line)
             for line in lines
@@ -479,8 +521,7 @@ class GiromilanoRefreshIntervalSensor(GiromilanoEntity):
     """The polling cadence armed for the next fetch.
 
     Also always available, so the cadence stays readable during an outage. The
-    value reported is the armed interval, which lags a fast-mode flip by up to
-    one cycle; ``fast_mode`` says whether the gate is open right now.
+    gates it switches between ride along as ``fast_mode`` and ``polling_active``.
     """
 
     _attr_name = "Refresh interval"
@@ -504,8 +545,13 @@ class GiromilanoRefreshIntervalSensor(GiromilanoEntity):
         return True
 
     @property
-    def native_value(self) -> int:
-        """Seconds until the next poll."""
+    def native_value(self) -> int | None:
+        """Seconds until the next poll, or None while polling is parked.
+
+        Unknown is the honest state once a gate has cancelled the tick: there is
+        no interval, and naming one would be the same lie this sensor was added
+        to stop telling — a cadence reported for polling that is not running.
+        """
         return self.coordinator.effective_scan_interval
 
     @property
@@ -513,6 +559,7 @@ class GiromilanoRefreshIntervalSensor(GiromilanoEntity):
         """Live gate state next to the configured pair it switches between."""
         return {
             ATTR_FAST_MODE: self.coordinator.fast_mode_active,
+            ATTR_POLLING_ACTIVE: self.coordinator.polling_active,
             ATTR_SCAN_INTERVAL: self.coordinator.scan_interval,
             ATTR_FAST_SCAN_INTERVAL: self.coordinator.fast_scan_interval,
         }

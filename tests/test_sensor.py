@@ -19,14 +19,18 @@ from custom_components.giromilano.sensor import (
         ("8 min", 8),
         ("3min", 3),
         ("12 MIN", 12),
-        ("In arrivo", None),
+        # The vendor's "arriving" answer is a countdown under two minutes.
+        ("In arrivo", 0),
+        ("in  ARRIVO", 0),
+        # The opposite answer: the vehicle just passed, so there is no forecast.
+        ("Ricalcolo", None),
         ("", None),
         (None, None),
     ],
 )
 def test_parse_wait_minutes(wait_message, expected):
-    """Numeric messages parse to minutes; prose returns None."""
-    assert parse_wait_minutes(wait_message) is expected
+    """Numeric messages parse to minutes, "in arrivo" to 0, other prose to None."""
+    assert parse_wait_minutes(wait_message) == expected
 
 
 def test_line_sensor_key_prefers_journey_pattern():
@@ -76,13 +80,16 @@ def test_html_to_text_truncates_with_a_marker():
     ("minutes", "wait_message", "expected"),
     [
         (8, "8 min", "8 min"),
+        # The words say more than the 0 they are mapped to, so they win.
+        (0, "In arrivo", "In arrivo"),
         (None, "In arrivo", "In arrivo"),
+        (None, "Ricalcolo", "Ricalcolo"),
         (None, None, "—"),
         (None, "", "—"),
     ],
 )
 def test_wait_display(minutes, wait_message, expected):
-    """Minutes win over prose; no information at all renders as a dash."""
+    """A countdown wins, then the vendor's words; nothing at all renders a dash."""
     assert wait_display(minutes, wait_message) == expected
 
 

@@ -13,6 +13,7 @@
 const CARD_TAG = "giromilano-card";
 const MORE_INFO_TAG = "giromilano-more-info";
 const NO_DATA = "—";
+const COUNTDOWN = /\d+\s*min/i;
 
 const STYLES = `
   :host { display: block; }
@@ -74,11 +75,31 @@ function el(tag, className, text) {
   return node;
 }
 
+/**
+ * Whether the API gave a countdown rather than answering in words.
+ *
+ * Mirrors the test in sensor.py's wait_display(): "in arrivo" carries minutes = 0
+ * so that its state stays numeric and trackable, but on screen the words win.
+ */
+function isCountdown(line) {
+  return (
+    line.minutes !== null &&
+    line.minutes !== undefined &&
+    COUNTDOWN.test(line.wait_message || "")
+  );
+}
+
 /** Wait text for a line-shaped object, mirroring wait_display() in sensor.py. */
 function waitText(line) {
-  if (line.minutes !== null && line.minutes !== undefined) return `${line.minutes} min`;
+  if (isCountdown(line)) return `${line.minutes} min`;
   if (line.wait_message) return String(line.wait_message);
   return NO_DATA;
+}
+
+/** Style for the wait cell: a countdown bold, the vendor's words muted. */
+function waitClass(line) {
+  if (isCountdown(line)) return "wait";
+  return line.wait_message ? "wait prose" : "wait none";
 }
 
 /** Compact "how long ago" for an ISO timestamp. */
@@ -98,9 +119,77 @@ function cadenceText(attributes) {
   const parts = [`updated ${ageText(attributes.last_update)}`];
   if (attributes.refresh_interval !== undefined && attributes.refresh_interval !== null) {
     parts.push(`every ${attributes.refresh_interval}s`);
+  } else if (attributes.polling_active === false) {
+    // No tick is armed at all, so there is no interval to print.
+    parts.push("polling paused");
   }
   if (attributes.fast_mode) parts.push("fast mode");
   return parts.join(" · ");
+}
+
+/** Entity names the card looks up in the registry, as the platforms set them. */
+const POLLING_ACTIVE_NAME = "Polling active";
+const LAST_UPDATE_NAME = "Last update";
+
+/**
+ * The same device's entity registered under this original name, if any.
+ *
+ * `original_name` survives a user renaming the entity, which is the point: the
+ * card has to find the diagnostics by the name the integration gave them.
+ */
+function findDeviceEntity(hass, entityId, originalName) {
+  const registry = (hass && hass.entities) || {};
+  const deviceId = registry[entityId] && registry[entityId].device_id;
+  if (!deviceId) return null;
+  for (const id of Object.keys(registry)) {
+    if (registry[id].device_id !== deviceId) continue;
+    if (registry[id].original_name !== originalName) continue;
+    const state = hass.states && hass.states[id];
+    if (state) return state;
+  }
+  return null;
+}
+
+/**
+ * Why the stop has no data, read from the entities that keep reporting.
+ *
+ * A stop goes unavailable for two unrelated reasons — polling is held back by
+ * a switch or the daily window, or the API stopped answering — and the stop's
+ * own attributes are gone by then, which is exactly when the diagnostics are
+ * needed. They are the two entities that stay available through both.
+ */
+function unavailableReason(hass, stopState) {
+  const polling = findDeviceEntity(hass, stopState.entity_id, POLLING_ACTIVE_NAME);
+  if (polling && polling.state === "off") {
+    const window = polling.attributes || {};
+    const { poll_window_start: from, poll_window_until: until } = window;
+    return from && until
+      ? `Polling is paused — outside the ${from}–${until} window`
+      : "Polling is switched off for this stop";
+  }
+  const lastUpdate = findDeviceEntity(hass, stopState.entity_id, LAST_UPDATE_NAME);
+  const last = lastUpdate && lastUpdate.attributes ? lastUpdate.attributes.last_update : null;
+  return `No recent data — the last reading was ${ageText(last)}`;
+}
+
+/** The unavailable notice: which of the two it is, and a way to try again. */
+function buildUnavailableNotice(hass, stopState) {
+  const box = el("div", "unavailable");
+  box.appendChild(el("div", null, unavailableReason(hass, stopState)));
+
+  const refresh = el("button", null, "Refresh now");
+  refresh.addEventListener("click", () => {
+    // The last-update sensor is reachable while the stop is not; a refresh
+    // asked through it still fetches, even with polling switched off.
+    const diagnostics = findDeviceEntity(hass, stopState.entity_id, LAST_UPDATE_NAME);
+    hass.callService("homeassistant", "update_entity", {
+      entity_id: diagnostics ? diagnostics.entity_id : stopState.entity_id,
+    });
+  });
+  const toolbar = el("div", "toolbar");
+  toolbar.appendChild(refresh);
+  box.appendChild(toolbar);
+  return box;
 }
 
 /** Whether a state object is the stop snapshot. */
@@ -150,16 +239,12 @@ function openMoreInfo(node, entityId) {
 function buildLineRow(line, onOpen) {
   const row = el("div", "line-row" + (onOpen ? " clickable" : ""));
   row.appendChild(el("span", "badge", line.line_code));
-  // The direction only disambiguates when one line appears twice at the stop.
-  const desc = line.line_description || "";
+  // The destination is where this vehicle is going, which is what a rider is
+  // looking for; the line description names both termini in one free-form
+  // string. It stays as the fallback for a line the API would not explain.
+  const desc = line.destination || line.line_description || "";
   row.appendChild(el("span", "line-desc", desc));
-  const wait = waitText(line);
-  const waitClass = line.minutes !== null && line.minutes !== undefined
-    ? "wait"
-    : line.wait_message
-      ? "wait prose"
-      : "wait none";
-  row.appendChild(el("span", waitClass, wait));
+  row.appendChild(el("span", waitClass(line), waitText(line)));
   if (line.has_bulletins) row.appendChild(el("span", "alert", "!"));
   if (line.timetable_url) {
     const link = el("a", "link", "PDF");
@@ -285,7 +370,7 @@ class GiroMilanoCard extends HTMLElement {
     this._body.appendChild(buildHeader(stopState));
     const lines = (stopState.attributes && stopState.attributes.lines_data) || [];
     if (stopState.state === "unavailable") {
-      this._body.appendChild(el("div", "unavailable", "Stop unavailable — no recent data"));
+      this._body.appendChild(buildUnavailableNotice(this._hass, stopState));
       return;
     }
     this._body.appendChild(buildLineList(lines, () => this._openStop()));
@@ -339,9 +424,7 @@ class GiroMilanoMoreInfo extends HTMLElement {
       return;
     }
     if (stopState.state === "unavailable") {
-      this._body.appendChild(
-        el("div", "unavailable", "Stop unavailable — polling the ATM API is failing.")
-      );
+      this._body.appendChild(buildUnavailableNotice(this._hass, stopState));
       return;
     }
 

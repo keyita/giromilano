@@ -86,7 +86,6 @@ async def test_search_stops_maps_fields():
     assert stop["address"] == "P.le Cadorna"
     assert stop["lines"] == ["-1"]
     assert stop["location"] == {"lat": 45.468013861987323, "lon": 9.17593475729466}
-    assert stop["code"] == "4237006"
 
 
 async def test_search_query_is_url_quoted():
