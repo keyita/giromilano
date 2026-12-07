@@ -2,6 +2,7 @@
   "domain": "giromilano",
   "name": "GiroMilano ATM",
   "after_dependencies": ["http", "frontend"],
+  "categories": ["vehicles_transport.public_transport"],
   "codeowners": ["@keyita"],
   "config_flow": true,
   "documentation": "https://github.com/keyita/giromilano",
