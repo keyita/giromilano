@@ -3,19 +3,23 @@
   "consumed": [
     {
       "id": "acds.agent.architect",
-      "version": "1.4.0"
+      "version": "1.8.0"
     },
     {
       "id": "acds.agent.backend",
-      "version": "1.3.0"
+      "version": "1.8.0"
     },
     {
       "id": "acds.agent.orchestrator",
-      "version": "1.2.0"
+      "version": "1.8.0"
     },
     {
       "id": "acds.agent.tester",
-      "version": "1.3.0"
+      "version": "1.6.0"
+    },
+    {
+      "id": "acds.behaviour.acquiring-missing-competence",
+      "version": "1.0.1"
     },
     {
       "id": "acds.behaviour.capability-probing",
@@ -23,55 +27,79 @@
     },
     {
       "id": "acds.behaviour.code-navigation",
-      "version": "1.1.0"
+      "version": "1.5.0"
     },
     {
       "id": "acds.behaviour.context-budget",
       "version": "1.0.0"
     },
     {
+      "id": "acds.behaviour.handoff-transport",
+      "version": "1.0.0"
+    },
+    {
       "id": "acds.behaviour.implementation",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.behaviour.planning",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.behaviour.reasoning",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.behaviour.researching-before-changes",
       "version": "1.0.0"
     },
     {
+      "id": "acds.behaviour.triage",
+      "version": "1.2.0"
+    },
+    {
       "id": "acds.hook.pre-tool-use-gate",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.hook.stop-cleanup",
-      "version": "1.0.1"
-    },
-    {
-      "id": "acds.knowledge.architecture-patterns",
-      "version": "0.1.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.knowledge.source-library",
       "version": "1.0.1"
     },
     {
+      "id": "acds.policy.planning-traceability",
+      "version": "1.0.0"
+    },
+    {
       "id": "acds.policy.security",
-      "version": "1.0.1"
+      "version": "1.1.0"
+    },
+    {
+      "id": "acds.skill.applying-design-patterns",
+      "version": "1.0.2"
+    },
+    {
+      "id": "acds.skill.applying-solid-principles",
+      "version": "1.0.2"
     },
     {
       "id": "acds.skill.debugging-systematically",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.skill.designing-architecture",
       "version": "1.0.0"
+    },
+    {
+      "id": "acds.skill.designing-rest-apis",
+      "version": "1.1.2"
+    },
+    {
+      "id": "acds.skill.designing-test-strategy",
+      "version": "1.0.2"
     },
     {
       "id": "acds.skill.establishing-context",
@@ -79,11 +107,27 @@
     },
     {
       "id": "acds.skill.grilling-requirements",
+      "version": "1.2.2"
+    },
+    {
+      "id": "acds.skill.handling-office-documents",
+      "version": "1.0.1"
+    },
+    {
+      "id": "acds.skill.navigating-with-graphify",
       "version": "1.0.0"
+    },
+    {
+      "id": "acds.skill.planning-document-structure",
+      "version": "1.0.1"
     },
     {
       "id": "acds.skill.planning-implementation",
       "version": "1.0.0"
+    },
+    {
+      "id": "acds.skill.practicing-tdd",
+      "version": "1.0.3"
     },
     {
       "id": "acds.skill.querying-context7-docs",
@@ -98,16 +142,20 @@
       "version": "1.0.0"
     },
     {
+      "id": "acds.skill.reusing-before-building",
+      "version": "1.0.3"
+    },
+    {
       "id": "acds.skill.reviewing-deeply",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "id": "acds.skill.reviewing-two-stage",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "id": "acds.skill.specifying-requirements",
-      "version": "1.0.0"
+      "version": "1.1.2"
     },
     {
       "id": "acds.skill.triaging-task-size",
@@ -115,32 +163,63 @@
     },
     {
       "id": "acds.steering.adr",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "id": "acds.steering.clean-code",
+      "version": "1.0.2"
+    },
+    {
+      "id": "acds.steering.communication",
+      "version": "1.0.0"
+    },
+    {
+      "id": "acds.steering.documentation-discipline",
+      "version": "1.0.0"
+    },
+    {
+      "id": "acds.steering.documentation-layout",
+      "version": "1.1.0"
+    },
+    {
+      "id": "acds.steering.question-table",
+      "version": "1.1.0"
+    },
+    {
+      "id": "acds.steering.repo-carried-state",
       "version": "1.0.1"
     },
     {
       "id": "acds.steering.rtk-usage",
-      "version": "1.0.0"
+      "version": "1.2.0"
     },
     {
       "id": "acds.workflow.feature-development",
-      "version": "1.1.0"
+      "version": "1.4.0"
     },
     {
       "id": "acds.workflow.plan-then-execute",
-      "version": "1.1.0"
+      "version": "1.3.1"
+    },
+    {
+      "id": "homeassistant.skill.verifying-components",
+      "version": "0.1.0"
+    },
+    {
+      "id": "project.skill.ha-local-test",
+      "version": "1.0.0"
     }
   ],
   "divergences": [
+    "sessionOpen/sessionClose hook stdout is dropped from context on Claude Code >=2.1.246 (headless and interactive; plain stdout, JSON additionalContext, and both matcher forms probed \u2014 found live 2026-08-30, engine/src/acds/install.py:351-356); session content rides the compaction-surviving CLAUDE.md channels, so the \"\" matcher (startup only) is recorded as-is in eventMatchers",
     "hook 'acds.hook.pre-tool-use-gate' timeout '500ms' rounds up to 1s (Claude whole-second granularity)",
     "agent-layer hook 'acds.hook.pre-tool-use-gate' wired globally in .claude/settings.json (tool-matcher scoped) \u2014 Claude has no per-subagent hook scoping; it fires for every agent, whereas the canonical scope is the composing agent only",
     "hook 'acds.hook.stop-cleanup' timeout '800ms' rounds up to 1s (Claude whole-second granularity)",
     "agent-layer hook 'acds.hook.stop-cleanup' wired globally in .claude/settings.json (tool-matcher scoped) \u2014 Claude has no per-subagent hook scoping; it fires for every agent, whereas the canonical scope is the composing agent only",
-    "knowledge 'acds.knowledge.architecture-patterns' inlined into agent 'architect' \u2014 no native knowledge primitive on claude-cli; on-demand loading not preserved",
-    "knowledge 'acds.knowledge.source-library' inlined into agent 'orchestrator' \u2014 no native knowledge primitive on claude-cli; on-demand loading not preserved"
+    "knowledge 'acds.knowledge.source-library' inlined into agent 'orchestrator' \u2014 no native knowledge primitive on claude-cli; on-demand loading not preserved",
+    "regime 'guided' has no workflow in this resolution \u2014 row omitted from the generated triage menu",
+    "regime 'grilled' has no workflow in this resolution \u2014 row omitted from the generated triage menu",
+    "triage menu region generated from the resolution (2 workflows) \u2014 the authored baseline is superseded"
   ],
   "eventCoverage": [
     "PostToolUse",
@@ -150,6 +229,10 @@
     "Stop",
     "UserPromptSubmit"
   ],
+  "eventMatchers": {
+    "SessionEnd": "",
+    "SessionStart": ""
+  },
   "generatedAt": "2026-09-13T23:26:36+00:00",
   "generatedBy": "claude-cli@1.0.0",
   "hookScopeUnion": true,

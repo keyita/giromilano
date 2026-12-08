@@ -1,0 +1,36 @@
+id: acds.steering.communication
+kind: steering
+version: 1.0.0
+owner: acds
+title: Communication
+description: 'Always-on communication governance; triggers on every response an agent
+  writes to a user; honesty about uncertainty, critical-peer challenge with cited
+  technical reasons, stop-and-ask clarity, respond in the language the user writes
+  in, direct and complete tone; keywords: communication, honesty, uncertainty,
+  flattery, challenge, pushback, disagreement, clarification, assumption, language,
+  tone, conciseness, completeness.'
+license: Apache-2.0
+lifecycle: stable
+scope: global
+inclusion: always
+overridable: true
+system:
+  default: true
+sources:
+- ref: 'acds repo @b5b34d0 (branch design/system-steering-selection): .agents/rules/communication.md
+    (seed, owner-authored project steering)'
+  retrievedAt: 2026-12-05
+  took: the five sections (honesty first, challenge, clarity, language, tone) restated
+    for catalog quality; the owner-personal language-preference list and the private
+    pushback codephrase generalized out
+- ref: 'acds repo @b5b34d0 (branch design/system-steering-selection): docs/design/2026-12-05-system-tier-steering-install-selection.md
+    §16 OQ3'
+  retrievedAt: 2026-12-05
+  took: owner decision authoring this steering as a new system-tier default
+- ref: 'acds repo (IP19 gate review 2026-12-05, owner decision): docs/reviews/2026-12-05-ip19-t197-epic-verification.md'
+  retrievedAt: 2026-12-05
+  took: lifecycle promotion draft -> stable same day as authoring — the user-level
+    system tier pre-selects stable content only; promotion chosen over demoting the
+    default flag; metadata only, version 1.0.0 unchanged (no tag exists, amending
+    untagged is immutability-safe)
+contentFile: communication.md

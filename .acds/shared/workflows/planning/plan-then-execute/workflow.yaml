@@ -6,6 +6,15 @@
 # of grilling and research to avoid 100k of building the wrong thing
 # (total-task-cost KPI — planning + implementation + rework, not per-agent
 # tokens).
+#
+# Stage gates (declarative description — enforcement is Control Plane
+# scope, RFC-012): each stage boundary is a human approval of the artifact
+# actually presented. A reply approves the stage it answers; approval of
+# stage N licenses nothing about stage N+1. Implementation begins only
+# after the human marks the plan APPROVED and the earlier gates of the
+# chosen path (spike / bounded / architectural — see
+# acds.skill.grilling-requirements) are complete. Resume at the earliest
+# incomplete stage when an approval arrives with change requests.
 
 steps:
   - agent: acds.agent.architect

@@ -1,7 +1,7 @@
 id: acds.agent.tester
 kind: agent
-version: 1.3.0
-owner: acds-core
+version: 1.6.0
+owner: acds
 title: Tester
 description: 'Verification role; triggers when tests must be written, run, hardened,
   or diagnosed; keywords: test, verify, coverage, regression, flaky, suite.'
@@ -21,9 +21,13 @@ composes:
   - acds.steering.clean-code
   skills:
   - acds.skill.debugging-systematically@^1.0
+  - acds.skill.designing-test-strategy@^1.0
+  - acds.skill.practicing-tdd@^1.0
+  - acds.skill.navigating-with-graphify@^1.0
   - acds.skill.reviewing-deeply
   - acds.skill.refining-plans
   - acds.skill.reviewing-two-stage
+  - project.skill.ha-local-test
   policies:
   - acds.policy.security
 tools:
@@ -44,6 +48,49 @@ allowedTools:
 - '@kirograph'
 hooks:
 - acds.hook.stop-cleanup
+permissions:
+- capability: fs_read
+  effect: allow
+- capability: fs_read
+  match:
+  - '**/.env'
+  - '**/*.pem'
+  - '**/*.key'
+  - '**/credentials*'
+  - '**/*.secret'
+  effect: deny
+- capability: fs_write
+  effect: allow
+- capability: mcp
+  match:
+  - kirograph/*
+  - serena/*
+  - sonarqube/*
+  effect: allow
+- capability: skill
+  effect: allow
+- capability: shell
+  match:
+  - git status*
+  - git diff*
+  - git log*
+  - git show*
+  - rg *
+  - ls *
+  - cat *
+  - head *
+  - tail *
+  - find *
+  effect: allow
+- capability: shell
+  match:
+  - rm -rf*
+  - sudo *
+  - git push*
+  - git reset --hard*
+  - git clean -f*
+  - chmod -R *
+  effect: deny
 requires:
   capabilities: []
 produces:

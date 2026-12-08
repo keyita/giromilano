@@ -1,6 +1,10 @@
 # Declarative flow only (RFC-003): steps + produces/consumes edges.
 # Runtime execution (scheduling, retry, human approval) is Control Plane
 # scope (RFC-012) — deliberately absent here.
+#
+# Planned regime (acds.behaviour.triage): cross-subsystem or hard to reverse.
+# The design stage is the checkable contract (SDD); a change here earns a
+# planning stage because rework risk outweighs planning cost.
 
 steps:
   - agent: acds.agent.architect
@@ -12,8 +16,39 @@ steps:
     effort: standard
     produces: [implementation]
     consumes: [design]
+    # implementer-by-class (review 2026-10-28 F3/P4): the server-side lane of
+    # this step — the class of the slice picks the lane, not the roster.
+
+  - agent: acds.agent.frontend
+    effort: standard
+    produces: [implementation]
+    consumes: [design]
+    # the client/PWA lane of the same implementation step (S10 precedent —
+    # instantiated correctly but undeclared until now); a full-stack slice
+    # splits at the API contract.
+
+  - agent: acds.agent.code-reviewer
+    effort: standard
+    produces: [code-review-notes]
+    consumes: [implementation, design, requirements]
+    # the completion-phase REVIEW gate: is the code adjacent to the request?
+    # loop-back edges (declarative, RFC-003 — runtime scheduling is CP scope):
+    #   drift from a clear request → back to the implementation lane (backend
+    #   or frontend per class; fix the code)
+    #   request itself ambiguous   → back to requirements / acds.agent.product-reviewer
+    # distinct from the tester gate below (does it WORK vs is it the RIGHT code).
+
+  - agent: acds.agent.specification-editor
+    effort: standard
+    produces: [docs-update]
+    consumes: [implementation, code-review-notes]
+    # docs step: the change touches documented surfaces; the update lands with
+    # the change. The editor is also the declared persistence owner of the
+    # review note (review 2026-10-28 F2/P3): code-review-notes flows here so
+    # the note lands to docs/reviews/ as canonical prose — never recovered
+    # from handback transcripts. No new tool grants (the editor holds Write).
 
   - agent: acds.agent.tester
     effort: standard
     produces: [verification]
-    consumes: [implementation]
+    consumes: [implementation, docs-update]

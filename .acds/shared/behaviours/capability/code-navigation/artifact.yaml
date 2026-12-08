@@ -1,6 +1,6 @@
 id: acds.behaviour.code-navigation
 kind: behaviour
-version: 1.1.0
+version: 1.5.0
 owner: acds
 title: Code Navigation
 description: "Triggers when locating definitions, references, call paths, or impact across a codebase, or before reading any file wholesale; layered navigation: a graph/repo-map narrows the search space, symbol tools work inside it, distilled results over file dumps, grep plus targeted reads as fallback; keywords: navigate, symbol, definition, references, call graph, repo map, architecture graph, search space, grep, code intelligence."
@@ -18,3 +18,14 @@ sources:
   - ref: "acds repo: live capability probe (2026-09-09)"
     retrievedAt: 2026-09-09
     took: concrete provider commands — kirograph status/query/context/architecture for the graph layer, serena mcp__serena__* for the symbol layer; grep demoted to an explicit fallback rather than the default
+  - ref: "installed kiro-cli + serena binaries and ~8000 real Kiro tool calls (~/.kiro/sessions/cli/*.jsonl), probed 2026-09-26"
+    retrievedAt: 2026-09-26
+    took: Kiro's native symbol layer is the always-present `code` tool (BuiltIn.Code) with operations search_symbols/lookup_symbols/get_document_symbols/generate_codebase_overview; it covers serena's symbol search+overview surface (find_symbol/get_symbols_overview) but NOT find_referencing_symbols or symbol-level edits (replace_symbol_body/rename_symbol) — so on Kiro a symbol lookup is never a legitimate grep, while references/usages remain a grep-or-serena fallback
+  - ref: https://github.com/Graphify-Labs/graphify
+    retrievedAt: 2026-10-25
+    took: graphify named as the TOP-PREFERRED graph/repo-map (layer-1) provider — graph-layer query surface (`graphify query/explain/path/affected` over graphify-out/graph.json) and its CLI/hook adoption path (no MCP, so no mcp-registry entry, unlike kirograph); kept provider-agnostic as a detected environment capability, never a required dependency; read from the v8 upstream docs via context7 /graphify-labs/graphify and verified against the installed graphify 0.9.95 (`graphify --help`, probed 2026-10-25)
+    digest: graphify-v8-upstream-2026-10-25
+  - ref: https://docs.graphify.com/reference/query
+    retrievedAt: 2026-10-28
+    took: owner decision (2026-10-28) promotes graphify from top-preferred to THE MAIN graph/repo-map provider, with kirograph demoted to an explicit registered fallback (tried only when the graphify index is absent or stale) — a tie-break made explicit, not a re-rank; layer-1 command surface re-verified unchanged against the context7 /llmstxt/graphify_llms-full_txt snapshot and the installed graphify 0.9.95 (`graphify --version`, probed 2026-10-28); the /graphify-labs/graphify snapshot pins v0.9.61 and is used for repo existence only, not command-surface claims
+    digest: graphify-main-promotion-2026-10-28

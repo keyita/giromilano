@@ -1,9 +1,10 @@
 id: acds.workflow.feature-development
 kind: workflow
-version: 1.1.0
-owner: acds-core
+version: 1.4.0
+owner: acds
 title: Feature Development
-description: "Declarative feature flow architect → backend → tester with produces/consumes edges; triggers when a feature needs the full design→implement→verify cycle; keywords: feature, workflow, flow, plan, implement, verify."
+regime: planned
+description: "Declarative feature flow architect → backend → specification-editor → tester with produces/consumes edges and a docs step; triggers when a feature needs a full design→implement→verify cycle; keyword: feature, workflow."
 license: Apache-2.0
 lifecycle: stable
 scope: project

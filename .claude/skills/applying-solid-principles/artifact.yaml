@@ -1,0 +1,24 @@
+id: acds.skill.applying-solid-principles
+kind: skill
+version: 1.0.2
+owner: acds
+title: Applying SOLID Principles
+description: "Detect SOLID violations by signal and fix them by a known refactoring. Use when designing class hierarchies, interfaces, or module boundaries; when reviewing code for responsibility/extensibility/coupling problems; or when a change forces edits across many classes or a type-switch keeps growing. Not for general code quality (use clean-code). keywords: SOLID, single responsibility, open-closed, liskov, interface segregation, dependency inversion, refactoring, coupling."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+  - acds.agent.code-reviewer
+# Generic, language-agnostic SOLID craft. Surfaced as a community gap by the
+# hvs-corporate lessons pass 2026-10-04 (ABSENT in catalog AND ecosystem —
+# addyosmani survey). Authored fresh; de-Java'd; Kiro activation directive not
+# carried (behaviour lesson).
+sources:
+  - ref: file://hvs-ai-coding-kiro/agent-resources/skills/global/coding-conventions/solid-principles/SKILL.md
+    retrievedAt: 2026-10-04
+    took: detection-by-signal + violation→refactoring map + LSP contract rules + checklist — re-expressed language-agnostic
+  - ref: https://github.com/addyosmani/agent-skills
+    retrievedAt: 2026-10-04
+    took: ecosystem survey — no dedicated SOLID skill (gap confirmed); code-as-liability stance convergent

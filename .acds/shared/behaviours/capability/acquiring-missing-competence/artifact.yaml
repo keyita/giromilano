@@ -1,0 +1,21 @@
+id: acds.behaviour.acquiring-missing-competence
+kind: behaviour
+version: 1.0.1
+owner: acds
+title: Acquiring Missing Competence
+description: "Triggers when about to do competence-demanding, non-exploratory work (designing a UI, authoring a contract, a craft-heavy domain) and no composed/registered skill covers it; name the competence, check what is already composed, and if none is available ask AIEngineer to search-or-build a skill rather than improvising; degrade honestly with a known-gap note if it cannot wait. keywords: missing skill, competence gap, request skill, ask AIEngineer, search or build, do not improvise."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: acquiring-missing-competence.md
+agents:
+  - acds.agent.backend
+  - acds.agent.frontend
+# Capability axis = SKILL/competence (know-how), distinct from
+# capability-probing's TOOLING axis (MCP/server-side). Disposition routes to
+# AIEngineer's propose→build lane, not an mcp-registry suggest-to-human.
+# Source-less behaviour: born of a session decision (2026-10-06), not a port.
+sources:
+  - ref: "hvs-acds-org-catalog: docs/lessons/README.md (source-less candidate, owner decision 2026-10-06)"
+    retrievedAt: 2026-10-06
+    took: owner-stated rule — competence-demanding non-exploratory work with no available skill routes to AIEngineer to search/build one, rather than improvising

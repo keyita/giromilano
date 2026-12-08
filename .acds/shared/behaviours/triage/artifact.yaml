@@ -1,0 +1,25 @@
+id: acds.behaviour.triage
+kind: behaviour
+version: 1.2.0
+owner: acds
+title: Triage
+description: "Classifies an incoming request into a delivery regime — guided, grilled, or planned — from its size gate and the decidability × reversibility test, then routes to the matching workflow; biases to planning on ambiguity because under-planning costs more than over-planning; keywords: triage, regime, routing, size gate, quick-fix, small-feature, feature-development, workflow choice, ambiguity."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: triage.md
+workflows:
+  - acds.workflow.quick-fix
+  - acds.workflow.small-feature
+  - acds.workflow.feature-development
+  - acds.workflow.plan-then-execute
+sources:
+  - ref: "acds repo: docs/decisions/2026-09-07-token-economy-goal.md"
+    retrievedAt: 2026-09-16
+    took: total-task-cost KPI (planning + implementation + rework) — the axis this behaviour routes on, not per-agent token counts
+  - ref: "acds repo: docs/roadmap/IMPLEMENTATION-ROADMAP.md (planning behaviour 'one sitting' rule)"
+    retrievedAt: 2026-09-16
+    took: session-sizing discipline behind the regime table — a Task is sized to one verifiable sitting
+  - ref: "owner design session 2026-09-15/16 (tiered-delivery model)"
+    retrievedAt: 2026-09-16
+    took: the three regimes (guided/grilled/planned), bias-to-plan on ambiguity, and the docs-at-commit boundary rule

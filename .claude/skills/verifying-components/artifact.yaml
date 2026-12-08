@@ -1,0 +1,32 @@
+id: homeassistant.skill.verifying-components
+kind: skill
+version: 0.1.0
+owner: homeassistant
+title: Verifying Components
+description: "Prove a Home Assistant custom component on three surfaces: a local copy
+  by its API and its real interface over DevTools, the house recorder read read-only
+  without a token, and the providers at the same moment as the component's own refresh;
+  plus the card outside a browser, the install proof, and design previews. Carries the
+  safety rules: no keys, verdicts not amounts, house read-only, config entries never
+  read. Keywords: home assistant, proof, devtools, recorder, lovelace card."
+license: Apache-2.0
+lifecycle: draft
+scope: global
+contentFile: SKILL.md
+sources:
+  - ref: "Retrospective «the test scraps of the AI Accounts integration as reusable
+      material», written 2026-12-07 for the owner after integration v1.0.1 entered
+      the house (chat-scratch distillation, not in a repository)"
+    retrievedAt: 2026-12-07
+    took: "the eight techniques T1–T8 with their limits; the ten mistakes and their
+      lessons; the keep/adapt/drop disposition of the 27 scratch scripts; the safety
+      rules settled with the owner; the eligibility line (workers prove on their own
+      copy with invented data; real sessions and real data belong to the coordinator)"
+  - ref: "the scratch scripts themselves (27 files, ~2,700 lines, proven live
+      2026-12-05 … 2026-12-07 against a ha-local copy and the house)"
+    retrievedAt: 2026-12-07
+    took: "the eleven keeper scripts of scripts/, cleaned: integration-specific names
+      became parameters, credentials moved to the environment, machine paths removed,
+      the read of the config entries removed, guards added for the owner's settled
+      rules; the dropped files (provider probes, one integration's comparison rules,
+      superseded attempts) survive as recipes in references/recipes.md"

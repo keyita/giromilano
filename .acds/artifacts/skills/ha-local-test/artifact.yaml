@@ -1,0 +1,13 @@
+id: project.skill.ha-local-test
+kind: skill
+version: 1.0.0
+owner: project
+title: Local UAT with ha-local
+description: "Run a custom component in a real Home Assistant pinned to prod's version; keywords: ha-local, local UAT, uat, staging, config flow, session cookie, lovelace card, blueprint, integration testing."
+license: Apache-2.0
+lifecycle: draft
+scope: project
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+  - acds.agent.tester

@@ -1,0 +1,28 @@
+id: acds.steering.documentation-layout
+kind: steering
+version: 1.1.0
+owner: acds
+title: Documentation Layout
+description: 'Always-on docs/ placement map; triggers before creating any doc or scratch
+  file, and when asked to pick up / resume / take over a task; keywords: docs layout,
+  architecture.md, ADR, decisions, reviews, lessons, scratch, planning, handover,
+  pick up, resume, knowledge graph.'
+license: Apache-2.0
+lifecycle: stable
+scope: project
+inclusion: always
+overridable: true
+sources:
+- ref: https://adr.github.io/madr/
+  retrievedAt: 2026-10-24
+  took: the MADR convention for one-decision-per-file ADRs under docs/adr/
+- ref: https://arc42.org/overview
+  retrievedAt: 2026-10-24
+  took: the single-architecture-document framing for architecture.md
+- ref: https://github.com/Graphify-Labs/graphify
+  license: Apache-2.0
+  retrievedAt: 2026-10-24
+  took: the EXTRACTED-vs-INFERRED edge distinction — explicit structure in files reads
+    as EXTRACTED; scattered/implicit state is INFERRED (guessed). Not tool-specific;
+    any graph indexer benefits.
+contentFile: documentation-layout.md

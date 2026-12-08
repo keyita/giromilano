@@ -1,7 +1,7 @@
 id: acds.skill.establishing-context
 kind: skill
 version: 1.0.0
-owner: acds-core
+owner: acds
 title: Establishing Context
 description: "Builds the shared language a task needs — domain terms, project vocabulary, conventions — and lands it as durable knowledge instead of repeating it in every prompt; triggers when planning starts on a domain with terms the agents don't share or conventions not yet written down; keywords: context, shared language, glossary, domain, vocabulary, conventions."
 license: Apache-2.0

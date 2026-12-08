@@ -1,0 +1,32 @@
+id: acds.steering.rtk-usage
+kind: steering
+version: 1.2.0
+owner: acds
+title: RTK Usage
+description: 'Always-on command-routing governance for the rtk CLI proxy; triggers
+  on every dev CLI invocation; truth-critical status reads go raw (rtk proxy) and
+  known rewrite gaps (venv-relative interpreters, heredoc-bodied git commit) take
+  the direct rtk form; keywords: rtk, token savings, compression, CLI proxy, command
+  routing, meta commands, name collision, rtk gain verification, raw status, rewrite
+  gaps.'
+license: Apache-2.0
+lifecycle: draft
+scope: global
+inclusion: always
+overridable: true
+system:
+  default: false
+sources:
+- ref: ~/.claude/RTK.md
+  retrievedAt: 2026-09-13
+  took: the governance discipline in full (dev commands through rtk, meta commands
+    direct, hook-based rewriting, name-collision check); usage examples compressed
+    to rules; machine-specific references generalized
+- ref: 'acds repo @b5b34d0 (branch design/system-steering-selection): docs/design/2026-12-05-system-tier-steering-install-selection.md
+    §16 OQ4; RFC-014 §Workspace vs Consumer Commands (acds install --global,
+    amended 2026-12-05, recorded divergence 2)'
+  retrievedAt: 2026-12-05
+  took: owner decision flipping this steering to scope global + system default false
+    (offered, not pre-selected), rewriting the stale never-widen-to-global note and
+    its drifted RFC-014:191-192 citation in the same change; MINOR 1.1.0 -> 1.2.0
+contentFile: rtk-usage.md

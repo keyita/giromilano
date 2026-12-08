@@ -1,7 +1,7 @@
 id: acds.skill.grilling-requirements
 kind: skill
-version: 1.0.0
-owner: acds-core
+version: 1.2.2
+owner: acds
 title: Grilling Requirements
 description: "Interrogates a task request until it is materially unambiguous — asks the questions whose answers change the implementation, not bureaucratic ones; 10-20k tokens of grilling to save 100k of rework; triggers when a task request arrives with open ambiguity or unstated constraints; keywords: grill, requirements, clarify, ambiguity, intake, disambiguate."
 license: Apache-2.0

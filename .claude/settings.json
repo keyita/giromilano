@@ -5,7 +5,7 @@
       {
         "hooks": [
           {
-            "command": ".claude/hooks/_shim.sh preToolUse .claude/hooks/pre-tool-use-gate/run.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/_shim.sh preToolUse \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-tool-use-gate/run.sh",
             "timeout": 1,
             "type": "command"
           }
@@ -17,7 +17,7 @@
       {
         "hooks": [
           {
-            "command": ".claude/hooks/_shim.sh stop .claude/hooks/stop-cleanup/run.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/_shim.sh stop \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-cleanup/run.sh",
             "timeout": 1,
             "type": "command"
           }

@@ -1,0 +1,23 @@
+id: acds.behaviour.handoff-transport
+kind: behaviour
+version: 1.0.0
+owner: acds
+title: Handoff transport
+description: "Maps a declared workflow edge (produces/consumes) onto the handoff mechanism the project declares -- control-plane verbs, a project-shipped handoff convention (e.g. file-based, user-switched agents), or direct dispatch -- so an agent hands off in the project's own form, location, and lifecycle instead of assuming one; keywords: handoff, transport, edge, produces, consumes, crash recovery, control plane, convention."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: handoff-transport.md
+sources:
+  - ref: "acds repo: docs/rfcs/RFC-012 (CP2 + handoff verb, L646-651, L826)"
+    retrievedAt: 2026-11-14
+    took: handoffs respect declared edges; agents declare verbs, the plane decides state
+  - ref: "acds repo: docs/rfcs/RFC-003 (workflow = declarative graph)"
+    retrievedAt: 2026-11-14
+    took: the edge (produces/consumes) is declared data, runtime handoff is plane territory
+  - ref: "acds repo: ADR-009"
+    retrievedAt: 2026-11-14
+    took: direct handoff where no plane exists
+  - ref: "acds repo: decision 2026-09-06 squad-completion-pm-entry-agent"
+    retrievedAt: 2026-11-14
+    took: the standalone/no-plane transport path

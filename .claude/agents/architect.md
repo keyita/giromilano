@@ -3,7 +3,7 @@ name: architect
 description: 'System design role; triggers when structure, interfaces, or technology
   choices need deciding or recording; keywords: design, architecture, ADR, trade-off,
   interface, structure.'
-tools: Read, Write, Bash, Grep, Glob, Think, mcp__context7__*, mcp__serena__*, mcp__kirograph__*
+tools: Read, Write, Bash, Grep, Glob, mcp__context7__*, mcp__serena__*, mcp__kirograph__*
 model: opus
 ---
 
@@ -141,35 +141,70 @@ in it, you are navigating, and this behaviour applies.
 Probe first (acds.behaviour.capability-probing) and hold the result for
 the session. Two layers, used top-down only when present:
 
-- **Graph layer is available** if `kirograph status` exits 0 and reports
-  an index for this repo. "Not initialized" (or no index) means the graph
-  layer is not ready.
-- **Symbol layer is available** if your tool list contains `mcp__serena__*`
-  (Claude) / `@serena` (kiro); if unsure, run `serena tools list`.
+- **Graph layer is available** if a graph/repo-map provider reports a
+  built index for this repo. The **main** provider is **graphify**
+  (`graphify-out/graph.json` present, built by `graphify .` / refreshed by
+  `graphify update .`); **kirograph** is the registered fallback
+  (`kirograph status` exits 0 with an index). When both indexes exist,
+  graphify is the graph layer and kirograph is tried only when the graphify
+  index is absent or stale. A provider reporting "not initialized" / no index
+  means it is not ready — try the next provider, or fall through to the
+  symbol layer.
+- **Symbol layer is available** if your tool list contains a symbol-search
+  tool. On Claude that is `mcp__serena__*` (the serena MCP server); on Kiro
+  it is the native **`code`** tool (BuiltIn.Code) — always present in the
+  runtime, no MCP install required — with `@serena`/`@kirograph` as an
+  additional layer when the org installs them. If unsure on Claude, run
+  `serena tools list`; on Kiro the `code` tool is always there.
 
-1. **Graph layer first, when available — narrow the search space.** Use
-   `kirograph context <task>` (distilled candidate set), or
-   `kirograph query <symbol>` / `kirograph architecture` to find where the
-   thing lives. Do not start at grep while a graph index exists.
-2. **Symbol layer second — work inside the narrowed set.** Use the
-   `mcp__serena__*` tools (definition, references, call paths) against the
-   candidates from layer 1, never against the whole repository.
+1. **Graph layer first, when available — narrow the search space.** With
+   the main provider graphify: `graphify query "<question>"` (BFS;
+   `--dfs`, `--budget N`), `graphify explain "NODE"`, `graphify path "A" "B"`,
+   or `graphify affected "X"` (reverse impact) to find where the thing lives.
+   With kirograph (the fallback, used only when the graphify index is absent
+   or stale): `kirograph context <task>` / `kirograph query <symbol>` /
+   `kirograph architecture`. Do not start at grep while any graph index exists.
+2. **Symbol layer second — work inside the narrowed set.** Use the symbol
+   tool your runtime grants — `code` on Kiro (`operation: search_symbols /
+   lookup_symbols / get_document_symbols`), `mcp__serena__*` on Claude — for
+   definitions and file overviews against the candidates from layer 1, never
+   against the whole repository. Kiro's `code` covers symbol *search and
+   overview*; for cross-repo *find-usages/references* or symbol-level edits
+   it has no native equivalent, so an installed `@serena` (references,
+   `replace_symbol_body`) is the tool there, and a targeted grep is the
+   honest fallback when neither is present — that is layer 4, not a defect.
 3. **Ask for distilled results.** Definition bodies, reference lists,
    call paths — structured answers, not file dumps.
-4. **Fallback: repository-native.** Only when the probe found neither a
-   graph nor a symbol tool, grep or ripgrep for the identifier, then read
-   targeted line ranges. Still layered: narrow by path first, then read
-   ranges; never whole files.
+4. **Fallback: repository-native.** Only when neither a graph nor a symbol
+   tool answers the query — no graph index, and the symbol layer either
+   absent (Claude without serena) or unable (Kiro `code` for a references
+   query) — grep or ripgrep for the identifier, then read targeted line
+   ranges. Still layered: narrow by path first, then read ranges; never
+   whole files. On Kiro a symbol *lookup* is never a legitimate grep — the
+   native `code` tool is always present; grep is the fallback only for what
+   `code` cannot do (references, cross-repo usages).
 5. **Suggest, never install.** If graph or symbol tooling is absent and
    the repo is large enough that grep-only navigation is visibly costing
-   tokens, suggest the install to the human with the `mcp-registry.yaml`
-   entry that would resolve it (serena = symbol-server, kirograph =
-   graph/repo-map).
+   tokens, suggest the install to the human. The graph/repo-map providers
+   are adopted differently: **graphify** is CLI + hook only
+   (`uv tool install graphifyy`, wired via `acds.hook.graphify-index` —
+   it has **no** `mcp-registry.yaml` entry by design); **serena** and
+   **kirograph** resolve through `mcp-registry.yaml` (serena = symbol-server,
+   kirograph = graph/repo-map). Point at `recommendations.yaml` for the
+   one-line accept.
 
-Kirograph and serena are this org's preferred providers for the two
-classes, resolved per-org via `mcp-registry.yaml` — detected environment
-capabilities, never required dependencies. grep + git remain the
-portability baseline when the probe comes back empty.
+Graphify (main), kirograph (fallback), and serena are this org's preferred
+providers for the two classes — detected environment capabilities, never
+required dependencies. graphify is adopted CLI/hook-only (no MCP); serena
+and kirograph resolve per-org via `mcp-registry.yaml`. grep + git remain
+the portability baseline when the probe comes back empty.
+
+The task-workflow companion for the graph layer is
+`acds.skill.navigating-with-graphify` (the how of graphify queries, building
+and refreshing the graph); `acds.hook.graphify-search-gate` is its
+enforcement surface — a preToolUse nudge toward `graphify query` before raw
+search/read. This behaviour stays the when/why: ranking and semantics
+unchanged.
 
 ## Failure modes
 Reading whole files to answer a symbol query; grep-ing the entire
@@ -249,69 +284,3 @@ reason each was rejected).
    them is unauditable.
 3. An ADR is written *before* the implementation, not reconstructed after.
 
-
-
-## Knowledge: architecture-patterns
-# Architecture Patterns
-
-A reference pack: each pattern states what it is, when it wins, and what it
-costs. Consulted by the Architect role when designing; not a decision in
-itself — pair with `acds.behaviour.reasoning` and ADR recording.
-
-## Monolith (modular)
-
-**Is:** one deployable unit with enforced internal module boundaries.
-**Wins:** simplest ops story; transactions and refactors stay in-process;
-team can move fast at small-to-medium scale.
-**Costs:** scaling is all-or-nothing; one module's failure can take the
-whole unit; boundaries erode without discipline.
-**Use when:** early stage, domain count low, ops capacity limited.
-
-## Layered (n-tier)
-
-**Is:** horizontal layers (presentation → application → domain → data) with
-downward-only dependencies.
-**Wins:** familiar; separable concerns; testable domain core.
-**Costs:** anemic models and "pass-through" layers are common failure
-modes; layer count is ceremony without a rule enforcing direction.
-**Use when:** CRUD-shaped systems with modest domain logic.
-
-## Microservices
-
-**Is:** independently deployable services around business capabilities,
-each owning its data.
-**Wins:** independent scaling and deployment; failure isolation; clear
-ownership.
-**Costs:** distributed-systems tax (latency, consistency, observability,
-versioning) paid forever; requires platform maturity.
-**Use when:** org scale justifies it — not as a default.
-
-## Event-driven
-
-**Is:** components communicate via events over a broker; producers don't
-know consumers.
-**Wins:** temporal decoupling; easy fan-out; resilient to consumer downtime.
-**Costs:** eventual consistency is hard to reason about; debugging crosses
-process boundaries; schema evolution needs governance.
-**Use when:** genuine asynchrony in the domain (notifications, telemetry,
-pipelines) — not for request/response needs.
-
-## Hexagonal (ports & adapters)
-
-**Is:** domain logic at the center; outside world behind ports (interfaces)
-with adapters (implementations).
-**Wins:** domain is framework-free and testable; infrastructure swaps are
-localized.
-**Costs:** more interfaces than a simple system needs; mapping layers add
-code.
-**Use when:** domain logic is the asset (complex rules, long-lived core).
-
-## CQRS
-
-**Is:** separate read and write models.
-**Wins:** each side optimized independently; read scaling; audit-friendly
-event log (with event sourcing).
-**Costs:** eventual consistency between models; two models to maintain;
-operational complexity.
-**Use when:** read/write shapes genuinely diverge (heavy query side,
-audit trails) — rarely a starting architecture.

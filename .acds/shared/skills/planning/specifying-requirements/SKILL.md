@@ -54,6 +54,12 @@ not re-litigated. Out-of-scope is a deliverable, not a footnote.
 4. Write out-of-scope from the grill's dead ends.
 5. **Ambiguity check**: for each requirement, can two reasonable readers
    implement it differently? If yes, it's not done.
+6. **Present the spec as its own approval stage.** A reply that answered
+   the grill approved the grill; the spec is a new artifact and clears its
+   own gate. Approval of the spec licenses the design conversation —
+   nothing further. When approval arrives with change requests, resume at
+   the earliest incomplete stage (back to the grill for the reopened
+   questions, then here), not at whichever stage is convenient.
 
 ## Anti-patterns
 
@@ -65,3 +71,7 @@ not re-litigated. Out-of-scope is a deliverable, not a footnote.
   with the observation that would prove them.
 - **Decision burial**: one decided constraint hidden mid-paragraph in the
   requirements. If it constrains, it stands in the decisions section.
+- **Approval laundering**: treating an earlier stage's approval as covering
+  this one ("the requirements were settled in chat, so the spec is
+  approved"). A reply approves the stage actually presented — the spec is
+  approved when the human approves the spec.

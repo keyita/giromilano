@@ -1,0 +1,32 @@
+id: acds.steering.question-table
+kind: steering
+version: 1.1.0
+owner: acds
+title: Question Table
+description: 'Always-on response-format governance; triggers whenever a response asks
+  the user a question or requests a decision; present all questions as one numbered
+  markdown table with a recommendation per row; keywords: question, clarification,
+  confirmation, decision, table, recommendation, numbered, review items.'
+license: Apache-2.0
+lifecycle: stable
+scope: global
+inclusion: always
+overridable: true
+system:
+  default: true
+sources:
+- ref: author's own working convention (promoted from a local user steering file)
+  retrievedAt: 2026-11-29
+  took: the table shape (# | Question | Recommended choice / action) and the rules
+    in full, restated in the catalog's When/Rule house style
+- ref: 'acds repo @b5b34d0 (branch design/system-steering-selection): docs/design/2026-12-05-system-tier-steering-install-selection.md
+    §16 OQ3'
+  retrievedAt: 2026-12-05
+  took: owner decision flagging this artifact in place as a system-tier default —
+    scope flip to global, explicit overridable, system block; MINOR 1.0.0 -> 1.1.0
+- ref: 'acds repo (IP19 gate review 2026-12-05, owner decision): docs/reviews/2026-12-05-ip19-t197-epic-verification.md'
+  retrievedAt: 2026-12-05
+  took: lifecycle promotion draft -> stable — the user-level system tier pre-selects
+    stable content only; promotion chosen over demoting the default flag; metadata
+    only, version 1.1.0 unchanged (no tag exists, amending untagged is immutability-safe)
+contentFile: question-table.md

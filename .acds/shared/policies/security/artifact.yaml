@@ -1,10 +1,20 @@
 id: acds.policy.security
 kind: policy
-version: 1.0.1
-owner: acds-core
+version: 1.1.0
+owner: acds
 title: Security Policy
 description: "Baseline security constraints for any code or config change; triggers on secrets handling, dependency additions, input handling, auth; keywords: secret, token, key, credential, dependency, injection, auth."
 license: Apache-2.0
 lifecycle: stable
-scope: project
+scope: global
+overridable: true
+system:
+  default: true
+sources:
+- ref: 'acds repo @b5b34d0 (branch design/system-steering-selection): docs/design/2026-12-05-system-tier-steering-install-selection.md
+    §4, §16 OQ3'
+  retrievedAt: 2026-12-05
+  took: owner decision making this policy the system-tier baseline security default —
+    scope flip to global, explicit overridable, system block; MINOR 1.0.2 -> 1.1.0
+    (the design's own worked example)
 contentFile: policy.md

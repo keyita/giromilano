@@ -1,9 +1,9 @@
 id: acds.agent.orchestrator
 kind: agent
-version: 1.2.0
+version: 1.8.0  # +handoff-transport (edge->transport mapping)
 owner: acds
 title: Orchestrator
-description: "Entry agent (reserved alias): routes any request to the best declared workflow, drafts the task, hands off per produces/consumes edges, aggregates results; writes no code or docs itself; keywords: orchestrator, entry agent, routing, handoff, task, aggregate, workflow."
+description: "Entry agent (reserved alias): routes any request to the best declared workflow, drafts the task, hands off per produces/consumes edges over the transport the project declares, aggregates results; writes no code or docs itself; keywords: orchestrator, entry agent, routing, handoff, task, aggregate, workflow."
 license: Apache-2.0
 lifecycle: stable
 scope: project
@@ -13,15 +13,30 @@ contentFile: orchestrator.prompt.md
 composes:
   behaviours:
     - acds.behaviour.researching-before-changes@^1.0
+    - acds.behaviour.triage@^1.0
+    - acds.behaviour.handoff-transport@^1.0
   skills:
   knowledge:
     - acds.knowledge.source-library@^1.0
-tools: [read, edit, shell, grep, glob, delegate]
+tools: [read, edit, shell, grep, glob, delegate, "@context7"]
+permissions:  # ADR-013/014 v3 permission rules
+  - {capability: fs_read, effect: allow}
+  - {capability: fs_read, match: ["**/.env", "**/*.pem", "**/*.key", "**/credentials*", "**/*.secret"], effect: deny}
+  - {capability: mcp, match: ["context7/*"], effect: allow}
+  - {capability: skill, effect: allow}
+  - {capability: shell, match: ["git status*", "git diff*", "git log*", "git show*", "rg *", "ls *", "cat *", "head *", "tail *", "find *"], effect: allow}
+  - {capability: shell, match: ["rm -rf*", "sudo *", "git push*", "git reset --hard*", "git clean -f*", "chmod -R *"], effect: deny}
 requires:
   capabilities: []
 produces: [tasks, handoffs, aggregates, status]
-consumes: [requests, workflows, agent-definitions, project-model]
+consumes: [requests, workflows, agent-definitions, project-model, project-conventions]
 sources:
   - ref: "canon: 04-decisions item 1 (review 12c, adopted 2026-08) + RFC-012 CP2/CP6 + RFC-003 Workflows"
     retrievedAt: 2026-09-06
-    took: the 12c entry-agent behavior verbatim (request→workflow→Task→handoff→aggregate, not a structural super-agent); declared-not-decided dispatch discipline
+    took: 12c entry-agent behavior verbatim (request→workflow→Task→handoff→aggregate, not structural super-agent); declared-not-decided dispatch discipline
+  - ref: "owner design session 2026-09-15/16 (tiered-delivery model)"
+    retrievedAt: 2026-09-16
+    took: the triage step (regime classification before workflow choice) and the ambiguity-asks-before-routing rule
+  - ref: "owner session 2026-09-24/25 (routing legibility + tool-vs-artifact classification; ADR-010 workstream)"
+    retrievedAt: 2026-09-25
+    took: declare-route-up-front as a declaration not a decision; tool-change→dev-workflow vs agentic-definition-change→propose-gate classification (an engine change was mis-filed as an artifact proposal before this rule)

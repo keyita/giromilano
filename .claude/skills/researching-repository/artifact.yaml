@@ -1,7 +1,7 @@
 id: acds.skill.researching-repository
 kind: skill
 version: 1.0.0
-owner: acds-core
+owner: acds
 title: Researching Repository
 description: "Produces an evidence digest of how the codebase actually implements the relevant behavior — entry points, data flow, extension points, test landscape — so the next planner designs against reality, not assumption; triggers before designing changes to code the agent hasn't fully traced; keywords: research, codebase, evidence digest, trace, entry point, extension point."
 license: Apache-2.0

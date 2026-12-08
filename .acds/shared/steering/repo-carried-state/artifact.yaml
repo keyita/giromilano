@@ -1,0 +1,22 @@
+id: acds.steering.repo-carried-state
+kind: steering
+version: 1.0.1
+owner: acds
+title: Repository-Carried State
+description: 'Always-on knowledge-placement governance; triggers whenever an agent
+  records a learning, decision, or behavior change in a project; keywords: repo-carried,
+  harness-local, memory, knowledge silo, placement taxonomy, portability, committed
+  record, agentic configuration, review, migration.'
+license: Apache-2.0
+lifecycle: draft
+scope: project
+inclusion: always
+overridable: false
+sources:
+- ref: 'Owner decision, 2026-10-10: project-relevant knowledge is repo-carried; placement
+    taxonomy and mandatory register directed by the catalog owner'
+  retrievedAt: 2026-10-10
+  took: the placement taxonomy (project-relevant / behavior- or skill-shaped / machine-local
+    / knowledge-free caches) with its MUST/SHOULD register, and the review clause
+    making a recorded siloed-knowledge finding close only on migration
+contentFile: repo-carried-state.md
