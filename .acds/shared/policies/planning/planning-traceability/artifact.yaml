@@ -1,0 +1,14 @@
+id: acds.policy.planning-traceability
+kind: policy
+version: 1.0.0
+owner: acds
+title: Planning Traceability Policy
+description: "Baseline traceability constraints for the planning-document hierarchy (epic/feature/story/task/enabler/slice); every planning document names exactly one parent, tasks trace to stories, enablers declare empty traces and enable something, slices and features carry acceptance; keywords: planning, epic, feature, story, task, enabler, slice, traces, dangling parent, acceptance, roadmap row, check-structure."
+license: Apache-2.0
+lifecycle: experimental
+scope: project
+contentFile: policy.md
+sources:
+  - ref: "owner decision 2026-09-29 D1 accepted (investing-intelligence-system repo: docs/reviews/2026-09-29-document-structure-as-acds-artifact.md §3.2/§3.4) — document structure as ACDS artifact, option (b) catalog content"
+    retrievedAt: 2026-09-29
+    took: the checks block and its severity split; enforcement model (convention + checker script) authored repo-agnostic per the 2026-09-27 portable-authoring rule

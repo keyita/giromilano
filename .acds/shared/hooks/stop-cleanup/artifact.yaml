@@ -1,7 +1,7 @@
 id: acds.hook.stop-cleanup
 kind: hook
-version: 1.0.1
-owner: acds-core
+version: 1.0.2
+owner: acds
 title: Stop Cleanup
 description: "Notify-only cleanup on agent stop; removes stale temp artifacts under .acds/tmp; triggers on stop event; keywords: cleanup, temp, stop."
 license: Apache-2.0

@@ -1,7 +1,7 @@
 id: acds.agent.backend
 kind: agent
-version: 1.3.0
-owner: acds-core
+version: 1.8.0
+owner: acds
 title: Backend Developer
 description: 'Backend implementation role; triggers on feature implementation, bug
   fixes, and API/service changes on the server side; keywords: implement, backend,
@@ -16,13 +16,22 @@ composes:
   behaviours:
   - acds.behaviour.implementation@^1.0
   - acds.behaviour.capability-probing@^1.0
+  - acds.behaviour.acquiring-missing-competence@^1.0
   - acds.behaviour.code-navigation@^1.0
   - acds.behaviour.context-budget@^1.0
   steering:
   - acds.steering.clean-code
   skills:
   - acds.skill.debugging-systematically@^1.0
+  - acds.skill.reusing-before-building@^1.0
+  - acds.skill.practicing-tdd@^1.0
+  - acds.skill.applying-solid-principles@^1.0
+  - acds.skill.applying-design-patterns@^1.0
+  - acds.skill.designing-rest-apis@^1.0
+  - acds.skill.handling-office-documents@^1.0
+  - acds.skill.navigating-with-graphify@^1.0
   - acds.skill.querying-context7-docs
+  - project.skill.ha-local-test
   policies:
   - acds.policy.security
 tools:
@@ -41,6 +50,48 @@ allowedTools:
 - '@kirograph'
 hooks:
 - acds.hook.pre-tool-use-gate
+permissions:
+- capability: fs_read
+  effect: allow
+- capability: fs_read
+  match:
+  - '**/.env'
+  - '**/*.pem'
+  - '**/*.key'
+  - '**/credentials*'
+  - '**/*.secret'
+  effect: deny
+- capability: fs_write
+  effect: allow
+- capability: mcp
+  match:
+  - kirograph/*
+  - serena/*
+  effect: allow
+- capability: skill
+  effect: allow
+- capability: shell
+  match:
+  - git status*
+  - git diff*
+  - git log*
+  - git show*
+  - rg *
+  - ls *
+  - cat *
+  - head *
+  - tail *
+  - find *
+  effect: allow
+- capability: shell
+  match:
+  - rm -rf*
+  - sudo *
+  - git push*
+  - git reset --hard*
+  - git clean -f*
+  - chmod -R *
+  effect: deny
 requires:
   capabilities: []
 produces:

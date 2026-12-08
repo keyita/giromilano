@@ -1,7 +1,7 @@
 id: acds.skill.debugging-systematically
 kind: skill
-version: 1.0.1
-owner: acds-core
+version: 1.0.2
+owner: acds
 title: Debugging Systematically
 description: "Triggers when a bug's cause is unknown and guessing begins; keywords: bug, root cause, regression, flaky, bisect, reproduce, why does it fail."
 license: Apache-2.0

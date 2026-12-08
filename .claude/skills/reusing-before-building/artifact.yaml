@@ -1,0 +1,27 @@
+id: acds.skill.reusing-before-building
+kind: skill
+version: 1.0.3
+owner: acds
+title: Reusing Before Building
+description: "Avoid unnecessary code by walking an ordered reuse ladder before writing anything new — YAGNI, in-codebase, stdlib, native, installed dependency, one-line, then minimal. Use before implementing a new function/utility/class/abstraction, during review when a change duplicates existing capability, or when about to hand-roll something the platform provides. keywords: reuse, YAGNI, over-engineering, simplicity, minimal, before writing code."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+# Generic engineering craft. Grounded on primary prior art (the ponytail
+# reuse-ladder, MIT) — concept + two guards (understand-first; lazy-not-
+# negligent) adapted and re-expressed for a tool-agnostic community audience.
+# Surfaced as a community gap by the hvs-corporate lessons pass 2026-10-04
+# (confirmed ABSENT by catalog enumeration); authored fresh here, NOT ported
+# from the corporate copy.
+sources:
+  - ref: https://github.com/DietrichGebert/ponytail
+    retrievedAt: 2026-10-04
+    took: the ordered reuse/decision-ladder concept and two guards (the ladder runs after understanding the problem; necessary safeguards are never cut) — adapted and re-expressed, not pasted
+    license: MIT
+  - ref: https://github.com/addyosmani/agent-skills
+    retrievedAt: 2026-10-04
+    took: retroactive ecosystem survey (High-reputation senior-eng SDLC collection) — convergence confirmed (Simplicity-First / naive-correct-first / three-lines-over-abstraction); ADOPTED its "common rationalizations" angle as the new "Rationalizations to catch" section (the excuses that justify over-building). v1.0.0->1.0.1 content patch.
+    note: survey run post-landing (surveying-ecosystem-before-advice was skipped at first draft — remediated here)

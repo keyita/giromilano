@@ -1,0 +1,33 @@
+id: acds.skill.navigating-with-graphify
+kind: skill
+version: 1.0.0
+owner: acds
+title: Navigating with graphify
+description: "Use graphify's knowledge graph to answer codebase/architecture/dependency questions before grep or wholesale file reads, and to build graphs from code or other media; triggers when graphify-out/ exists or when a repo-map would cut search cost; keywords: graphify, graph query, path, explain, affected, repo-map, knowledge graph, code navigation."
+license: Apache-2.0
+lifecycle: stable
+scope: project
+contentFile: SKILL.md
+# Three-axis reference layout (Navigate / Ingest / Export) — each loaded on demand.
+references:
+  - references/query.md
+  - references/update.md
+  - references/hooks.md
+  - references/ingesting.md
+  - references/ingesting-audio-video.md
+  - references/extraction-spec.md
+  - references/exporting.md
+  - references/multi-repo-merge.md
+agents:
+  - acds.agent.backend
+  - acds.agent.code-reviewer
+  - acds.agent.tester
+sources:
+  - ref: "graphifyy 0.9.95 package — graphify/skill.md + references/ (installed, probed 2026-10-29)"
+    retrievedAt: 2026-10-29
+    took: "user-facing CLI surface + when-to-use, re-shaped to a thin body + three-axis references; deep inline NetworkX fallbacks left to the version-matched installed skill"
+    digest: 75ce4bdd
+    license: "MIT OR Apache-2.0 (© 2026 Safi Shamsi) — permissive, attributed in SKILL.md"
+  - ref: https://github.com/Graphify-Labs/graphify
+    retrievedAt: 2026-10-29
+    took: upstream repo of record for update-review re-fetch (reviewing-catalog-currency)

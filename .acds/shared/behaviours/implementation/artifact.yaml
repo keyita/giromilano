@@ -1,7 +1,7 @@
 id: acds.behaviour.implementation
 kind: behaviour
-version: 1.0.1
-owner: acds-core
+version: 1.0.2
+owner: acds
 title: Implementation
 description: "Triggers when writing or changing code; covers the disciplined edit→test→verify loop and commit hygiene; keywords: implement, refactor, fix, edit, write code."
 license: Apache-2.0

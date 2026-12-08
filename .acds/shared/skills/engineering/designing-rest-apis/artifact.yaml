@@ -1,0 +1,36 @@
+id: acds.skill.designing-rest-apis
+kind: skill
+version: 1.1.2
+owner: acds
+title: Designing REST APIs
+description: "Apply consistent REST conventions when creating or reviewing HTTP endpoints — verbs↔status codes, resource naming, a single structured error shape (e.g. RFC 7807), parameter placement, pagination/sorting, versioning, and documenting the contract design-first in OpenAPI. Use when designing or reviewing REST routes or their OpenAPI contract; not for framework controller wiring. keywords: REST, API, HTTP verbs, status codes, RFC 7807, pagination, versioning, OpenAPI, contract-first, $ref."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+  - acds.agent.code-reviewer
+# Dual-consumer: backend AUTHORS to these conventions; code-reviewer REVIEWS
+# against them (the checklist is the review rubric for API changes). Generic
+# core — surveyed (ecosystem has a broad api-and-interface-design skill; this
+# stays the generic REST subset). corporate house-shapes (pageIndex/pageSize
+# envelope, ADR framing, Spring caveats, Keycloak) stripped; Kiro activation
+# directive not carried (behaviour lesson).
+sources:
+  - ref: file://hvs-ai-coding-kiro/agent-resources/skills/global/coding-conventions/rest-api-design/SKILL.md
+    retrievedAt: 2026-10-04
+    took: verbs↔status, resource naming, RFC 7807 errors, param placement, pagination/versioning CONCEPTS — re-expressed generic, house-shapes stripped
+  - ref: https://github.com/addyosmani/agent-skills
+    retrievedAt: 2026-10-04
+    took: ecosystem survey — convergence with api-and-interface-design (named as the broader neighbour); kept the generic REST subset
+  - ref: file://hvs-ai-coding-kiro/agent-resources/skills/global/coding-conventions/openapi-best-practices/SKILL.md
+    retrievedAt: 2026-10-05
+    took: >-
+      generic OpenAPI residue — design-first, components/$ref DRY, operation
+      completeness, 3.1+, contract-lint-in-CI — re-expressed generic; corporate
+      house-shapes (Keycloak openIdConnect discovery URL, urn:corp,
+      X-Application-Id/X-Correlation-Id headers, vacuum 90% threshold) stripped.
+      Form settled by ecosystem survey (Context7 /addyosmani/agent-skills, High
+      rep, 2026-10-05) — OpenAPI folds under documentation guidance, never a
+      standalone contract-authoring skill, hence a fold not a 3rd artifact.

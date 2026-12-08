@@ -6,6 +6,9 @@ catalogs:
   source: path:///home/key/.local/share/uv/tools/acds-engine/lib/python3.13/site-packages/acds_catalog
 - id: acds
   source: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-community
+- id: homeassistant
+  source: https://git.olivotto.net/ai-engineering/acds-catalogs/acds-catalog-homeassistant.git
+  version: '^0.1'
 entry_agent: orchestrator
 defaults:
   entryAgentSession: true
@@ -43,6 +46,13 @@ agents:
       composes.skills.0:
         op: add
         value: acds.skill.querying-context7-docs
+      composes.skills.append:
+        reason: >-
+          the project's own local-UAT skill, now a project artifact
+          (.acds/artifacts/skills/ha-local-test): the implementer drives ha-local for the
+          behaviour pytest cannot see (config flow, card, blueprint)
+        op: add
+        value: project.skill.ha-local-test
   tester:
     source: acds.agent.tester
     version: '^1.3'
@@ -60,6 +70,13 @@ agents:
       composes.skills.2:
         op: add
         value: acds.skill.reviewing-two-stage
+      composes.skills.append:
+        reason: >-
+          the project's own local-UAT skill, now a project artifact
+          (.acds/artifacts/skills/ha-local-test): the verifier drives ha-local when the
+          question is "does this work in a real Home Assistant"
+        op: add
+        value: project.skill.ha-local-test
 workflows:
   feature-development:
     source: acds.workflow.feature-development
@@ -67,9 +84,17 @@ workflows:
   plan-then-execute:
     source: acds.workflow.plan-then-execute
     version: '^1.1'
+skills:
+  required:
+  - homeassistant.skill.verifying-components
 steering:
   required:
   - acds.steering.rtk-usage
+  - acds.steering.communication
+  - acds.steering.question-table
+  - acds.steering.documentation-discipline
+  - acds.steering.repo-carried-state
+  - acds.steering.documentation-layout
 runtimes:
 - claude-cli
 recommendations:

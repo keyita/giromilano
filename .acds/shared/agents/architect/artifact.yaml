@@ -1,7 +1,7 @@
 id: acds.agent.architect
 kind: agent
-version: 1.4.0
-owner: acds-core
+version: 1.8.0
+owner: acds
 title: Architect
 description: 'System design role; triggers when structure, interfaces, or technology
   choices need deciding or recording; keywords: design, architecture, ADR, trade-off,
@@ -33,15 +33,13 @@ composes:
   - acds.skill.querying-context7-docs
   policies:
   - acds.policy.security
-  knowledge:
-  - acds.knowledge.architecture-patterns@^0.1
+  - acds.policy.planning-traceability@^1.0
 tools:
 - read
 - write
 - shell
 - grep
 - glob
-- thinking
 - '@context7'
 - '@serena'
 - '@kirograph'
@@ -54,6 +52,51 @@ allowedTools:
 - '@kirograph'
 hooks:
 - acds.hook.pre-tool-use-gate
+permissions:
+- capability: fs_read
+  effect: allow
+- capability: fs_read
+  match:
+  - '**/.env'
+  - '**/*.pem'
+  - '**/*.key'
+  - '**/credentials*'
+  - '**/*.secret'
+  effect: deny
+- capability: fs_write
+  match:
+  - docs/**
+  effect: allow
+- capability: mcp
+  match:
+  - context7/*
+  - kirograph/*
+  - serena/*
+  effect: allow
+- capability: skill
+  effect: allow
+- capability: shell
+  match:
+  - git status*
+  - git diff*
+  - git log*
+  - git show*
+  - rg *
+  - ls *
+  - cat *
+  - head *
+  - tail *
+  - find *
+  effect: allow
+- capability: shell
+  match:
+  - rm -rf*
+  - sudo *
+  - git push*
+  - git reset --hard*
+  - git clean -f*
+  - chmod -R *
+  effect: deny
 requires:
   capabilities: []
 produces:

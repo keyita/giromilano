@@ -1,0 +1,24 @@
+id: acds.steering.documentation-discipline
+kind: steering
+version: 1.0.0
+owner: acds
+title: Documentation Discipline
+description: 'Documentation discipline for every task lifecycle: read the documentation
+  index before any task (relevant scope, not exhaustive), update documents describing
+  changed behavior after landing (index rows first, then status headers), template
+  minimums with personalization inside them, index integrity as a review-gate item,
+  capability-bound doc-layer tooling when present; keywords: documentation, index,
+  stale, templates, review, roadmap row, status header, drift, doc-layer, update,
+  gate.'
+license: Apache-2.0
+lifecycle: stable
+scope: project
+inclusion: always
+overridable: false
+sources:
+- ref: 'acds repo @621f851: project.steering.documentation-discipline (.acds/artifacts/steering/documentation-discipline.md),
+    promoted to community 2026-09-29 (owner batch acceptance)'
+  retrievedAt: 2026-09-27
+  took: full content, re-namespaced; the "in this project" incident clause generalized
+    per the 2026-09-27 portable-authoring rule
+contentFile: documentation-discipline.md

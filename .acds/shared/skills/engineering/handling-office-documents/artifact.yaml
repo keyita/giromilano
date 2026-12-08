@@ -1,0 +1,29 @@
+id: acds.skill.handling-office-documents
+kind: skill
+version: 1.0.1
+owner: acds
+title: Handling Office Documents
+description: "Produce or manipulate .docx/.xlsx/.pdf/.pptx correctly by ACQUIRING a document-handling capability first — these binary formats are not editable as text and improvising corrupts them. Probe for an existing capability; if absent the user installs one (vendor-neutral skills CLI, a runtime-native skill package, or open libraries python-docx/openpyxl/pypdf/python-pptx); then operate through it and validate by parsing. Never copy proprietary skills in. keywords: docx, xlsx, pdf, pptx, office, OOXML."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+# Capability-ACQUISITION skill (sidesteps the licence wall on vendor-proprietary
+# document skills: ships a pointer-and-method, never their content). Pairs with
+# acds.behaviour.capability-probing (probe) and
+# acds.behaviour.acquiring-missing-competence (the general gap→acquire rule).
+# No source port — authored fresh; the origin check that produced it is recorded.
+sources:
+  - ref: https://github.com/anthropics/skills
+    retrievedAt: 2026-10-06
+    took: >-
+      origin check (HEAD 683bc88, 2026-10-05) — the docx/xlsx/pdf/pptx skills
+      are source-available, all-rights-reserved, no-derivatives; README names
+      the licensed install paths (Claude Code plugin marketplace). Established
+      that the capability must be ACQUIRED from the licensed source, never
+      copied — the shape of this skill.
+  - ref: https://github.com/vercel-labs/skills
+    retrievedAt: 2026-10-06
+    took: vendor-neutral skills CLI (npx skills add) installing into many agent runtimes — the portable acquisition path named in the method

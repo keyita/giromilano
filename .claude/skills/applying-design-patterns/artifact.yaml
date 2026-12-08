@@ -1,0 +1,23 @@
+id: acds.skill.applying-design-patterns
+kind: skill
+version: 1.0.2
+owner: acds
+title: Applying Design Patterns
+description: "Pick the design pattern the problem demands — never a pattern for its own sake. Use when architecting a component where construction, variation, or decoupling is hard, or refactoring rigid code (growing type-switches, complex construction, tangled notifications). Carries an over-engineering decision checklist. Not for general code quality (use clean-code). keywords: design patterns, factory, builder, strategy, observer, decorator, adapter, template method, over-engineering."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.backend
+  - acds.agent.code-reviewer
+# Generic, language-agnostic patterns craft with an over-engineering guard.
+# Community gap (ABSENT in catalog AND ecosystem — addyosmani survey). Authored
+# fresh; de-Java'd; Kiro activation directive not carried (behaviour lesson).
+sources:
+  - ref: file://hvs-ai-coding-kiro/agent-resources/skills/global/coding-conventions/design-patterns/SKILL.md
+    retrievedAt: 2026-10-04
+    took: selection guide + when-to-apply + anti-patterns + decision checklist — re-expressed language-agnostic
+  - ref: https://github.com/addyosmani/agent-skills
+    retrievedAt: 2026-10-04
+    took: ecosystem survey — no dedicated patterns skill (gap); pattern-for-its-own-sake-is-anti stance convergent

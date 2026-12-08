@@ -1,0 +1,23 @@
+id: acds.skill.planning-document-structure
+kind: skill
+version: 1.0.1
+owner: acds
+title: Planning Document Structure
+description: "Triggers when creating or verifying any planning document — epic, feature, story, specification-driven task, enabler, slice — or when a roadmap row gains planning depth; carries the seven skeletons with machine-readable frontmatter plus the structure checker; keywords: epic, feature, story, task, enabler, slice, planning doc, hierarchy, traceability, roadmap row, dangling parent, check-structure."
+license: Apache-2.0
+lifecycle: experimental
+scope: project
+contentFile: SKILL.md
+references:
+  - references/roadmap.md
+  - references/epic.md
+  - references/feature.md
+  - references/story.md
+  - references/task.md
+  - references/enabler.md
+  - references/slice.md
+  - references/check-structure.sh
+sources:
+  - ref: "owner decision 2026-09-29 D1 accepted (investing-intelligence-system repo: docs/reviews/2026-09-29-document-structure-as-acds-artifact.md §3) — document structure as ACDS artifact, option (b) catalog content"
+    retrievedAt: 2026-09-29
+    took: the seven skeleton templates with their frontmatter fields (id/status/parents/traces/enables semantics), the checks block, and the produce/verify split; authored repo-agnostic per the 2026-09-27 portable-authoring rule

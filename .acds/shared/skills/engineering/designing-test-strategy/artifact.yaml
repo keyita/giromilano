@@ -1,0 +1,25 @@
+id: acds.skill.designing-test-strategy
+kind: skill
+version: 1.0.2
+owner: acds
+title: Designing Test Strategy
+description: "Design the test strategy before writing tests — test pyramid, which-level decision rule, test-double taxonomy (dummy/stub/fake/spy/mock), contract testing, what-to-test-per-layer, behavior-coverage, anti-patterns. Use when setting up testing for a new project/service/module, choosing test types or doubles, or reviewing coverage and quality. Pairs with practicing-tdd (order vs architecture). keywords: testing strategy, test pyramid, mocks, stubs, fakes, contract testing, coverage, test doubles."
+license: Apache-2.0
+lifecycle: stable
+scope: global
+contentFile: SKILL.md
+agents:
+  - acds.agent.tester
+# Generic test-architecture craft. Surfaced as a community gap by the
+# hvs-corporate lessons pass 2026-10-04 (confirmed ABSENT); authored fresh, NOT
+# ported from the corporate copy. Closes the soft dependency practicing-tdd
+# flagged (TDD defers test architecture here). Ecosystem-surveyed before
+# authoring (see sources).
+sources:
+  - ref: file://hvs-ai-coding-kiro/agent-resources/skills/global/coding-conventions/testing-strategy/SKILL.md
+    retrievedAt: 2026-10-04
+    took: test pyramid, test-double taxonomy, contract testing, per-layer focus, coverage/anti-patterns — re-expressed generically; gap-signal only, not a port
+  - ref: https://github.com/addyosmani/agent-skills
+    retrievedAt: 2026-10-04
+    took: ecosystem convergence check (High-reputation senior-eng SDLC collection) — confirmed the pyramid/levels/doubles/contract spine; adopted its sharper which-level decision rule and the ~80/15/5 ratio guideline; validated the TDD/strategy split (the collection splits test-driven-development / test-engineer / references-patterns)
+    note: survey per surveying-ecosystem-before-advice; anthropics/skills + awesome-lists not checked this pass (flag for currency review)
