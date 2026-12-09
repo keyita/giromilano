@@ -129,7 +129,7 @@ class GiromilanoClient:
         - traffic_bulletins: consolidated list of all traffic bulletins
         """
         data = await self._request_json(
-            f"{BASE}/geodata/pois/stops/{stop_customer_code}"
+            f"{BASE}/geodata/pois/stops/{quote(stop_customer_code, safe='')}"
         )
 
         stop_info = {

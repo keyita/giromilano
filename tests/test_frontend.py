@@ -126,3 +126,18 @@ def test_line_rows_lead_with_the_destination():
     source = _CARD_PATH.read_text(encoding="utf-8")
 
     assert "line.destination || line.line_description" in source
+
+
+def test_timetable_link_validates_the_url_scheme():
+    """BookletUrl is API-supplied: only a validated https link becomes an href.
+
+    A hostile value ("javascript:...") must fail the scheme check and leave
+    the anchor out of the row entirely, rather than render clickable.
+    """
+    source = _CARD_PATH.read_text(encoding="utf-8")
+
+    assert "const timetable = httpsUrl(line.timetable_url)" in source
+    assert 'protocol === "https:"' in source
+    assert "link.href = timetable;" in source
+    # The raw API value is never assigned straight to the href.
+    assert "link.href = line.timetable_url" not in source

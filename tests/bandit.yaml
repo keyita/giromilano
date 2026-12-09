@@ -1,6 +1,9 @@
 # https://bandit.readthedocs.io/en/latest/config.html
 
 tests:
+  - B105
+  - B106
+  - B107
   - B108
   - B306
   - B307
@@ -12,6 +15,8 @@ tests:
   - B318
   - B319
   - B320
+  - B324
   - B325
+  - B506
   - B602
   - B604
