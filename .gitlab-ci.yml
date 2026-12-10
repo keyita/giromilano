@@ -58,6 +58,52 @@ pytest:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
+sonarqube:
+  stage: test
+  # SonarQube Community Build quality gate. The rule keeps the job skipped
+  # (pipeline green) until the SONAR_HOST_URL / SONAR_TOKEN group CI/CD
+  # variables exist; then qualitygate.wait fails the pipeline on a red gate.
+  image:
+    name: sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $SONAR_TOKEN'
+  script:
+    - |
+      sonar-scanner \
+        -Dsonar.host.url=$SONAR_HOST_URL \
+        -Dsonar.token=$SONAR_TOKEN \
+        -Dsonar.projectKey=giromilano \
+        -Dsonar.projectName=giromilano \
+        -Dsonar.qualitygate.wait=true \
+        -Dsonar.exclusions='**/.claude/**,**/.acds/**'
+
+gitleaks:
+  stage: test
+  # Secret scanning gate: fails the MR pipeline when gitleaks finds a secret
+  # in the commits new to this MR (origin/main..HEAD). --redact masks every
+  # value in the job log and report. Full-repository history is scanned
+  # separately, once, outside the pipeline.
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.30.1
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - |
+      if git rev-parse --verify origin/main >/dev/null 2>&1; then
+        gitleaks detect --source . --log-opts="origin/main..HEAD" --redact \
+          --report-format json --report-path gitleaks-report.json \
+          --verbose --exit-code 1
+      else
+        gitleaks detect --source . --redact --report-format json \
+          --report-path gitleaks-report.json --verbose --exit-code 1
+      fi
+
 github-sync:
   stage: sync
   image: alpine:3.20
