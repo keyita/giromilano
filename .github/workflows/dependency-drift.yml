@@ -1,0 +1,188 @@
+# giromilano — dependency drift & security alert monitor
+# Runs on the public GitHub mirror. Dependabot (pip, weekly) covers the test
+# requirements at the repository root; it cannot read manifest.json, so this
+# workflow compares the integration's runtime pins against PyPI itself and
+# collects open Dependabot alerts. Everything lands in one issue that the
+# GitLab issue-sync job pulls into triage.
+name: Dependency drift
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      vulnerability-alerts: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compare manifest requirements against PyPI
+        id: drift
+        run: |
+          # Standard library only, no installs. Exact == pins are flagged when
+          # a newer version exists; range constraints are reported as
+          # information for a human, never as a flag.
+          python3 <<'PYEOF'
+          import json
+          import os
+          import re
+          import urllib.request
+
+          MANIFEST = "custom_components/giromilano/manifest.json"
+          PYPI_URL = "https://pypi.org/pypi/{name}/json"
+
+          def version_key(version):
+              """Best-effort numeric key: leading digits of each dot chunk."""
+              key = []
+              for chunk in version.split("."):
+                  digits = re.match(r"\d+", chunk)
+                  key.append(int(digits.group()) if digits else 0)
+              return key
+
+          def latest_version(name):
+              with urllib.request.urlopen(PYPI_URL.format(name=name), timeout=30) as response:
+                  return json.load(response)["info"]["version"]
+
+          manifest = json.load(open(MANIFEST))
+          rows = []
+          flags = 0
+          for requirement in manifest["requirements"]:
+              match = re.match(r"^([A-Za-z0-9._-]+)\s*(.*)$", requirement)
+              name, spec = match.groups()
+              spec = spec.strip()
+              try:
+                  latest = latest_version(name)
+              except Exception:
+                  rows.append((name, spec or "(any)", "lookup failed", ""))
+                  continue
+              pin = re.fullmatch(r"==\s*([0-9A-Za-z._+!-]+)", spec)
+              if pin:
+                  pinned = pin.group(1)
+                  if latest == pinned:
+                      flag = ""
+                  elif version_key(latest) > version_key(pinned):
+                      flag = "drift"
+                      flags += 1
+                  else:
+                      flag = "latest is not newer"
+                  rows.append((name, f"=={pinned}", latest, flag))
+              else:
+                  # Range constraint: information only.
+                  rows.append((name, spec or "(any)", latest, "info"))
+
+          lines = [
+              "## Runtime dependencies (manifest.json vs PyPI)",
+              "",
+              "| Package | Manifest constraint | Latest on PyPI | Flag |",
+              "| --- | --- | --- | --- |",
+          ]
+          for name, spec, latest, flag in rows:
+              lines.append(f"| {name} | {spec} | {latest} | {flag or '-'} |")
+
+          with open("drift-report.md", "w") as report:
+              report.write("\n".join(lines) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flags={flags}\n")
+          print("\n".join(lines))
+          print(f"Drift flags: {flags}")
+          PYEOF
+
+      - name: Collect open Dependabot alerts
+        id: alerts
+        env:
+          # gh authenticates through GH_TOKEN; github.token is the ephemeral
+          # workflow token scoped by the job's vulnerability-alerts:read permission.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api 'repos/keyita/giromilano/dependabot/alerts?state=open' --paginate > alerts.json; then
+            echo "status=ok" >> "$GITHUB_OUTPUT"
+          else
+            # A failed lookup must not read as "no alerts": the report step
+            # treats an unknown alert state as not-clean and says so.
+            echo "status=unknown" >> "$GITHUB_OUTPUT"
+            echo '[]' > alerts.json
+          fi
+
+      - name: Report drift and alerts to one issue
+        env:
+          # gh authenticates through GH_TOKEN; github.token is the ephemeral
+          # workflow token scoped by the job's issues:write permission.
+          GH_TOKEN: ${{ github.token }}
+          DRIFT_FLAGS: ${{ steps.drift.outputs.flags }}
+          ALERT_STATUS: ${{ steps.alerts.outputs.status }}
+        run: |
+          needs_issue=$(python3 <<'PYEOF'
+          import datetime
+          import json
+          import os
+
+          flags = int(os.environ["DRIFT_FLAGS"] or 0)
+          alert_status = os.environ["ALERT_STATUS"]
+
+          with open("drift-report.md") as report:
+              drift_section = report.read().rstrip()
+
+          alert_lines = []
+          if alert_status != "ok":
+              alert_lines.append("Dependabot alerts lookup failed; treat the alert state as unknown.")
+              has_alerts = True
+          else:
+              with open("alerts.json") as alerts_file:
+                  alerts = json.load(alerts_file)
+              has_alerts = bool(alerts)
+              if not alerts:
+                  alert_lines.append("No open Dependabot alerts.")
+              else:
+                  alert_lines.append("| Severity | Package | Vulnerable range | Advisory |")
+                  alert_lines.append("| --- | --- | --- | --- |")
+                  for alert in alerts:
+                      advisory = alert.get("security_advisory", {})
+                      vulnerability = alert.get("security_vulnerability", {})
+                      package = alert.get("dependency", {}).get("package", {})
+                      alert_lines.append(
+                          "| {severity} | {package} | {vulnerable_range} | {summary} |".format(
+                              severity=advisory.get("severity", "?"),
+                              package=package.get("name", "?"),
+                              vulnerable_range=vulnerability.get("vulnerable_version_range", "?"),
+                              summary=advisory.get("summary", "?"),
+                          )
+                      )
+
+          needs_issue = flags > 0 or has_alerts
+          body = "\n".join([
+              f"Dependency report generated {datetime.datetime.now(datetime.timezone.utc).date().isoformat()}.",
+              "",
+              drift_section,
+              "",
+              "## Open Dependabot alerts",
+              "",
+              *alert_lines,
+              "",
+              "---",
+              "Auto-generated by dependency-drift.yml — report goes to GitLab triage via issue-sync.",
+          ])
+          with open("report.md", "w") as report:
+              report.write(body + "\n")
+          print("true" if needs_issue else "false")
+          PYEOF
+          )
+          issue_title='[deps] dependency drift & security alerts'
+          if [ "$needs_issue" != "true" ]; then
+            echo "no drift, no alerts"
+            exit 0
+          fi
+          # Reuse the existing open report issue; create one only if absent.
+          issue_number=$(gh issue list \
+            --search '"[deps] dependency drift & security alerts" in:title' --state open --json number,title \
+            --jq 'map(select(.title == "[deps] dependency drift & security alerts")) | .[0].number // ""')
+          if [ -n "$issue_number" ]; then
+            gh issue comment "$issue_number" --body-file report.md
+          else
+            gh issue create --title "$issue_title" --body-file report.md
+          fi
