@@ -1,33 +1,25 @@
+# giromilano — GitHub release pipeline
+# HACS serves versions from full GitHub releases, and a tag alone is not
+# enough. The GitLab github-sync job pushes release tags to GitHub; this
+# workflow turns every pushed tag into a release with generated notes.
 name: Release
 
 on:
-  repository_dispatch:
-    types: [gitlab-release]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag to release"
-        required: true
-
-permissions:
-  contents: write
+  push:
+    tags: ['**']
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Resolve tag
-        id: tag
-        run: |
-          TAG="${{ github.event.client_payload.tag || inputs.tag }}"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.tag.outputs.tag }}
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          generate_release_notes: true
+      - name: Create the GitHub release
+        env:
+          # gh authenticates through GH_TOKEN; github.token is the ephemeral
+          # workflow token scoped by the job's contents:write permission.
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
