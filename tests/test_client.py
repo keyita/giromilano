@@ -98,6 +98,16 @@ async def test_search_query_is_url_quoted():
     assert str(request.url).endswith("/tpl/stops/search/p.za%20firenze")
 
 
+async def test_stop_code_is_url_quoted():
+    """Unsafe chars in the code are percent-encoded: it stays one segment."""
+    client = make_client()
+    await client.get_stop_data("10989/../../admin")
+    await client.async_close()
+
+    (request,) = client.captured
+    assert str(request.url).endswith("/geodata/pois/stops/10989%2F..%2F..%2Fadmin")
+
+
 async def test_headers_look_like_a_browser_and_cookie_is_optional():
     """Requests carry the browser camouflage; the cookie only when set."""
     anonymous = make_client()

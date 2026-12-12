@@ -75,6 +75,21 @@ function el(tag, className, text) {
   return node;
 }
 
+/** The https href for API-supplied link data, or null when unusable.
+ *
+ * BookletUrl arrives straight from the ATM response, so it is untrusted
+ * input: a value that does not parse as a URL, or that resolves to
+ * anything but https (say, "javascript:..."), must never reach an href.
+ */
+function httpsUrl(value) {
+  try {
+    const url = new URL(value, location.href);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Whether the API gave a countdown rather than answering in words.
  *
@@ -246,9 +261,10 @@ function buildLineRow(line, onOpen) {
   row.appendChild(el("span", "line-desc", desc));
   row.appendChild(el("span", waitClass(line), waitText(line)));
   if (line.has_bulletins) row.appendChild(el("span", "alert", "!"));
-  if (line.timetable_url) {
+  const timetable = httpsUrl(line.timetable_url);
+  if (timetable) {
     const link = el("a", "link", "PDF");
-    link.href = line.timetable_url;
+    link.href = timetable;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     row.appendChild(link);

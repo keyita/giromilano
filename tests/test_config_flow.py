@@ -7,8 +7,14 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.giromilano.client import CannotConnect
-from custom_components.giromilano.config_flow import stop_label
-from custom_components.giromilano.const import DOMAIN
+from custom_components.giromilano.config_flow import stop_label, window_options
+from custom_components.giromilano.const import (
+    CONF_POLL_START,
+    CONF_POLL_UNTIL,
+    CONF_STALE_AFTER,
+    DEFAULT_STALE_AFTER,
+    DOMAIN,
+)
 
 SEARCH_RESULT = {
     "customerCode": "10989",
@@ -285,6 +291,26 @@ def test_stop_label_drops_an_address_that_repeats_the_name():
     assert stop_label(SEARCH_RESULT) == "Test Stop - Test Address [10989] (1, 2)"
     # A missing address must not leave a dangling separator behind.
     assert stop_label({**SEARCH_RESULT, "address": None}) == "Test Stop [10989] (1, 2)"
+
+
+def test_window_options_tolerates_a_hand_edited_stale_after():
+    """Entry data is hand-editable on disk; an unreadable grace must not raise.
+
+    window_options() parses the grace through seconds_setting(), the same
+    tolerant read the rest of the flow uses: a valid value behaves
+    identically, a broken one falls back to the default instead of erroring.
+    """
+    stored = window_options(
+        {CONF_POLL_START: "07:00", CONF_POLL_UNTIL: "23:00", CONF_STALE_AFTER: "900"}
+    )
+    assert stored[CONF_STALE_AFTER] == 900
+    assert stored[CONF_POLL_START] == "07:00"
+
+    broken = window_options({CONF_STALE_AFTER: "not-a-number"})
+    assert broken[CONF_STALE_AFTER] == DEFAULT_STALE_AFTER
+
+    missing = window_options({})
+    assert missing[CONF_STALE_AFTER] == DEFAULT_STALE_AFTER
 
 
 async def test_both_forms_can_be_serialized_for_the_frontend(hass):

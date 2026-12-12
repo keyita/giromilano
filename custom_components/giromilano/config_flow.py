@@ -87,7 +87,9 @@ def window_options(raw_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_POLL_START: normalise_time(raw_input.get(CONF_POLL_START)),
         CONF_POLL_UNTIL: normalise_time(raw_input.get(CONF_POLL_UNTIL)),
-        CONF_STALE_AFTER: int(raw_input.get(CONF_STALE_AFTER, DEFAULT_STALE_AFTER)),
+        CONF_STALE_AFTER: seconds_setting(
+            raw_input, CONF_STALE_AFTER, DEFAULT_STALE_AFTER
+        ),
     }
 
 
