@@ -1,9 +1,9 @@
 # giromilano — dependency drift & security alert monitor
-# Runs on the public GitHub mirror. Dependabot (pip, weekly) covers the test
-# requirements at the repository root; it cannot read manifest.json, so this
-# workflow compares the integration's runtime pins against PyPI itself and
-# collects open Dependabot alerts. Everything lands in one issue that the
-# GitLab issue-sync job pulls into triage.
+# Runs on the public GitHub mirror. Dependabot version updates were removed
+# (its PRs can never merge here; GitLab is authoritative), so this workflow
+# compares the integration's runtime pins and the root test requirements
+# against PyPI itself and collects open Dependabot alerts. Everything lands
+# in one issue that the GitLab issue-sync job pulls into triage.
 name: Dependency drift
 
 on:
@@ -27,7 +27,10 @@ jobs:
         run: |
           # Standard library only, no installs. Exact == pins are flagged when
           # a newer version exists; range constraints are reported as
-          # information for a human, never as a flag.
+          # information for a human, never as a flag. manifest.json (runtime)
+          # and requirements.test.txt (test) both go through the same
+          # comparison; test entries mirroring manifest.json are skipped so
+          # nothing is reported twice.
           python3 <<'PYEOF'
           import json
           import os
@@ -35,6 +38,7 @@ jobs:
           import urllib.request
 
           MANIFEST = "custom_components/giromilano/manifest.json"
+          TEST_REQUIREMENTS = "requirements.test.txt"
           PYPI_URL = "https://pypi.org/pypi/{name}/json"
 
           def version_key(version):
@@ -49,10 +53,9 @@ jobs:
               with urllib.request.urlopen(PYPI_URL.format(name=name), timeout=30) as response:
                   return json.load(response)["info"]["version"]
 
-          manifest = json.load(open(MANIFEST))
-          rows = []
-          flags = 0
-          for requirement in manifest["requirements"]:
+          def evaluate(requirement, rows):
+              """Compare one requirement line against PyPI: append a row and
+              return 1 when the exact == pin has drifted behind PyPI."""
               match = re.match(r"^([A-Za-z0-9._-]+)\s*(.*)$", requirement)
               name, spec = match.groups()
               spec = spec.strip()
@@ -60,7 +63,7 @@ jobs:
                   latest = latest_version(name)
               except Exception:
                   rows.append((name, spec or "(any)", "lookup failed", ""))
-                  continue
+                  return 0
               pin = re.fullmatch(r"==\s*([0-9A-Za-z._+!-]+)", spec)
               if pin:
                   pinned = pin.group(1)
@@ -68,22 +71,55 @@ jobs:
                       flag = ""
                   elif version_key(latest) > version_key(pinned):
                       flag = "drift"
-                      flags += 1
                   else:
                       flag = "latest is not newer"
                   rows.append((name, f"=={pinned}", latest, flag))
-              else:
-                  # Range constraint: information only.
-                  rows.append((name, spec or "(any)", latest, "info"))
+                  return 1 if flag == "drift" else 0
+              # Range constraint: information only.
+              rows.append((name, spec or "(any)", latest, "info"))
+              return 0
 
-          lines = [
-              "## Runtime dependencies (manifest.json vs PyPI)",
-              "",
-              "| Package | Manifest constraint | Latest on PyPI | Flag |",
-              "| --- | --- | --- | --- |",
-          ]
-          for name, spec, latest, flag in rows:
-              lines.append(f"| {name} | {spec} | {latest} | {flag or '-'} |")
+          def section_lines(entries, title, constraint_header):
+              """Render one markdown section: heading plus a table of rows."""
+              lines = [
+                  f"## {title}",
+                  "",
+                  f"| Package | {constraint_header} | Latest on PyPI | Flag |",
+                  "| --- | --- | --- | --- |",
+              ]
+              for name, spec, latest, flag in entries:
+                  lines.append(f"| {name} | {spec} | {latest} | {flag or '-'} |")
+              return lines
+
+          manifest = json.load(open(MANIFEST))
+          rows = []
+          flags = 0
+          for requirement in manifest["requirements"]:
+              flags += evaluate(requirement, rows)
+
+          # Test requirements go through the same comparison. Blank lines,
+          # comments, and option lines (-r, --index-url, ...) carry no
+          # version to check; entries mirroring manifest.json are skipped —
+          # the runtime section already covers them. The test pins are
+          # deliberate (a human decides bumps), so a drift flag on them is
+          # expected and lands in the same total as the runtime flags.
+          runtime_names = {name for name, *_ in rows}
+          test_rows = []
+          for line in open(TEST_REQUIREMENTS):
+              line = line.strip()
+              if not line or line.startswith("#") or line.startswith("-"):
+                  continue
+              match = re.match(r"^([A-Za-z0-9._-]+)\s*(.*)$", line)
+              if match and match.group(1) in runtime_names:
+                  continue
+              flags += evaluate(line, test_rows)
+
+          lines = section_lines(
+              rows, "Runtime dependencies (manifest.json vs PyPI)", "Manifest constraint"
+          )
+          lines += [""] + section_lines(
+              test_rows, "Test dependencies (requirements.test.txt vs PyPI)", "Constraint"
+          )
 
           with open("drift-report.md", "w") as report:
               report.write("\n".join(lines) + "\n")
