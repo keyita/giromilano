@@ -40,7 +40,8 @@ operate on, and of the agent that will operate it.
 - **Transport.** `.gitlab-ci.yml` job `issue-sync` (schedule and web triggers,
   `allow_failure: true`):
   - **Import** — open GitHub issues become GitLab placeholders titled
-    `[gh-N] <title>` with label `from-github`; import dedupes by title search.
+    `[gh-N] <title>` with labels `from-github` and `need-triage` (the
+    queue state); import dedupes by title search.
     The job is POSIX-safe: a `printf -v` bashism that created empty
     placeholders was fixed in MR !16.
   - **Relay** — GitLab notes starting `public:` (case-insensitive, prefix
