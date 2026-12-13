@@ -243,6 +243,21 @@ If you encounter this error during setup:
    ```
 4. Check the Home Assistant logs for more detailed error information
 
+## Development
+
+- **Unit tests**: Python 3.13 — create a `.venv` from `requirements.test.txt` and run
+  `pytest`.
+- **UAT in a real Home Assistant**: `cmd/run` boots the component via
+  [ha-local](https://github.com/keyita/homeassistant-components-dev): a containerized HA
+  at production's exact pinned version, the component mounted read-only, a seed that
+  skips onboarding. ha-local is not installed here — clone it beside this repo, or
+  point `HA_LOCAL` at it (or put it on `PATH`).
+- `ha-local.manifest.json` at the repo root declares the mounts ha-local uses:
+  `custom_components/giromilano` and the `blueprints/automation/giromilano` blueprint.
+- Optionally, `cmd/run <seed>` replays a saved onboarding first (`ha-local seed --list`
+  lists what is available); HA version resolution falls back to `ha_version:` in a
+  workspace `hadev.yaml` for external users.
+
 ## Trademarks
 
 This project is not affiliated with, endorsed by, or sponsored by Azienda
