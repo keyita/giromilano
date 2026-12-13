@@ -80,6 +80,7 @@ deletes a note, never pushes to `main`.
 | Label | Meaning | Set by |
 | --- | --- | --- |
 | `from-github` | Placeholder imported from the public GitHub mirror (exists today; applied at import) | `issue-sync` import |
+| `need-triage` | Imported and not yet classified (exists today; applied at import) | `issue-sync` import |
 | `needs-reporter` | Waiting on reporter input; a `public:` question has been posted | Triage — human today, agent when built |
 | `need-human` | Requires human judgment: design, scope, moderation | Triage — human today, agent when built |
 
@@ -94,9 +95,13 @@ deletes a note, never pushes to `main`.
 
 | Placeholder state | Meaning |
 | --- | --- |
+| Open + `need-triage` | Imported and not yet classified — awaiting classification |
 | Open + `needs-reporter` | Ball is with the reporter |
-| Open without `needs-reporter` | In queue |
+| Open + `need-human` | Waiting on human judgment |
 | Closed | Resolved (GitHub mirrors the close) |
+
+Classification **replaces** `need-triage` — with `needs-reporter` or
+`need-human` — and removes it outright for the `work` outcome.
 
 `need-human` is a judgment flag, not a queue state: the placeholder stays in
 queue until a human acts on it.
@@ -120,11 +125,11 @@ should leave a review window before the next `issue-sync` relay run.
 
 ### 4.3 Classification — three outcomes per open placeholder
 
-| Outcome | Condition | Agent action |
-| --- | --- | --- |
-| `needs-reporter` | Missing reproduction steps, version, or logs | Label; draft a `public:` question for the reporter |
-| `work` | Reproducible and scoped | Open an MR branch per the repo flow; gates + human merge apply; never self-merge |
-| `need-human` | Requires human judgment: design, scope, moderation | Label and stop |
+| Outcome | Condition | Agent action | Label transition |
+| --- | --- | --- | --- |
+| `needs-reporter` | Missing reproduction steps, version, or logs | Label; draft a `public:` question for the reporter | `need-triage` → `needs-reporter` |
+| `work` | Reproducible and scoped | Open an MR branch per the repo flow; gates + human merge apply; never self-merge | `need-triage` removed |
+| `need-human` | Requires human judgment: design, scope, moderation | Label and stop | `need-triage` → `need-human` |
 
 ### 4.4 Autonomy envelope
 
@@ -162,9 +167,9 @@ May not:
 
 ## 6. Delivery and acceptance
 
-- **Labels exist** on GitLab placeholders: `from-github` is applied at import;
-  `needs-reporter` and `need-human` are created and applicable before the
-  agent goes live.
+- **Labels exist** on GitLab placeholders: `from-github` and `need-triage`
+  are applied at import by `issue-sync`; `needs-reporter` and `need-human`
+  are created and applicable before the agent goes live.
 - **Observable behavior is limited to labels and notes** on the placeholder.
   The `work` outcome's MR branch is the one write outside that surface; it
   follows the repo flow — gates (gitleaks, SonarQube) and human merge — and is
