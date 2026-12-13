@@ -160,6 +160,52 @@ issue-sync:
           --data-urlencode "labels=from-github" > /dev/null \
           && echo "gh-${NUM}: imported" || echo "gh-${NUM}: FAILED"
       done
+      # Reverse close-sync: when a [gh-N] placeholder is closed here after
+      # triage, close the GitHub issue too, posting the maintainer's own
+      # "summary:" note as the public comment. Disclosure rule: only that
+      # note text is relayed; everything generated (the fallback) stays
+      # neutral - no URLs, no hostnames, no topology.
+      GL_CLOSED=$(curl -s -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues?labels=from-github&state=closed&per_page=50")
+      echo "${GL_CLOSED}" | jq -c '.[]' | while read -r glissue; do
+        IID=$(echo "${glissue}" | jq -r '.iid')
+        NUM=$(echo "${glissue}" | jq -r '.title' \
+          | sed -n 's/^\[gh-\([0-9][0-9]*\)\].*/\1/p')
+        if [ -z "${NUM}" ]; then
+          echo "iid-${IID}: not a [gh-N] placeholder, skipping"
+          continue
+        fi
+        GH_STATE=$(curl -sf -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+          "https://api.github.com/repos/keyita/giromilano/issues/${NUM}" \
+          | jq -r '.state // ""')
+        if [ "${GH_STATE}" = "closed" ]; then
+          echo "gh-${NUM}: already closed on GitHub"
+          continue
+        fi
+        SUMMARY=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues/${IID}/notes?sort=desc&per_page=20" \
+          | jq -r 'first(.[] | select(.body | test("^\\s*summary:"; "i")) | .body | sub("^\\s*summary:\\s*"; ""; "i")) // ""')
+        if [ -z "${SUMMARY}" ]; then
+          SUMMARY="Triaged and resolved."
+        fi
+        PAYLOAD=$(jq -n --arg body "${SUMMARY}" '{body: $body}')
+        RESP=$(curl -s -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+          -d "${PAYLOAD}" \
+          "https://api.github.com/repos/keyita/giromilano/issues/${NUM}/comments")
+        echo "${RESP}" | jq -e '.id' > /dev/null \
+          || { echo "gh-${NUM}: FAILED to close"; echo "${RESP}"; continue; }
+        RESP=$(curl -s -X PATCH \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+          -d '{"state":"closed","state_reason":"completed"}' \
+          "https://api.github.com/repos/keyita/giromilano/issues/${NUM}")
+        echo "${RESP}" | jq -e '.state == "closed"' > /dev/null \
+          && echo "gh-${NUM}: closed on GitHub with summary" \
+          || { echo "gh-${NUM}: FAILED to close"; echo "${RESP}"; }
+      done
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
   allow_failure: true
