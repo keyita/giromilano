@@ -245,7 +245,7 @@ If you encounter this error during setup:
 
 ## Development
 
-- **Unit tests**: Python 3.13 — create a `.venv` from `requirements.test.txt` and run
+- **Unit tests**: Python 3.14 — create a `.venv` from `requirements.test.txt` and run
   `pytest`.
 - **UAT in a real Home Assistant**: `cmd/run` boots the component via
   [ha-local](https://github.com/keyita/homeassistant-components-dev): a containerized HA

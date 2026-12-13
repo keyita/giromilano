@@ -516,7 +516,9 @@ async def test_device_links_to_the_giromilano_site(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    device = dr.async_get(hass).async_get_device({(DOMAIN, entry.entry_id)})
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
     assert device is not None
     assert device.configuration_url == "https://giromilano.atm.it/"
 
@@ -535,7 +537,9 @@ async def test_device_is_named_after_the_stop_code_not_the_poi_code(hass):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    device = dr.async_get(hass).async_get_device({(DOMAIN, entry.entry_id)})
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
     assert device is not None
     assert device.name == "P.za Firenze [10989]"
     assert hass.states.get("sensor.p_za_firenze_10989").attributes["stop_code"] == "5328890"
