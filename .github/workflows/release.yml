@@ -1,7 +1,7 @@
 # giromilano — GitHub release pipeline
 # HACS serves versions from full GitHub releases, and a tag alone is not
-# enough. The GitLab github-sync job pushes release tags to GitHub; this
-# workflow turns every pushed tag into a release with generated notes.
+# enough. This workflow turns every pushed tag into a release with
+# generated notes.
 name: Release
 
 on:
