@@ -204,7 +204,7 @@ issue-sync:
           -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
           --data-urlencode "title=[gh-${NUM}] ${TITLE}" \
           --data-urlencode "description=${DESC}" \
-          --data-urlencode "labels=from-github" > /dev/null \
+          --data-urlencode "labels=from-github,need-triage" > /dev/null \
           && echo "gh-${NUM}: imported" || echo "gh-${NUM}: FAILED"
       done
       # Reverse close-sync: when a [gh-N] placeholder is closed here after
