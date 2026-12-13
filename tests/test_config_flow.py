@@ -316,15 +316,15 @@ def test_window_options_tolerates_a_hand_edited_stale_after():
 async def test_both_forms_can_be_serialized_for_the_frontend(hass):
     """A form the frontend cannot render is a broken flow, whatever validates.
 
-    The dialog's schema is serialized with voluptuous_serialize before it ever
-    reaches the browser, and that converter handles a bare selector but not a
-    compound wrapping one — a ``vol.Any(None, "", TimeSelector())`` field made
-    the whole step answer 500, which the UI then surfaces as a baffling
-    "extra keys not allowed" on an unrelated step's key. This pins the
-    serializability of both forms, the exact way the flow manager serializes
-    them.
+    The dialog's schema is serialized with probatio.to_field_list before it
+    ever reaches the browser. Its predecessor voluptuous_serialize handled a
+    bare selector but not a compound wrapping one — a ``vol.Any(None, "",
+    TimeSelector())`` field made the whole step answer 500, which the UI then
+    surfaces as a baffling "extra keys not allowed" on an unrelated step's
+    key. This pins the serializability of both forms, the exact way the flow
+    manager serializes them.
     """
-    import voluptuous_serialize
+    import probatio
 
     from homeassistant.helpers import config_validation as cv
 
@@ -353,4 +353,4 @@ async def test_both_forms_can_be_serialized_for_the_frontend(hass):
     settings = {**entry.data, **entry.options}
     for schema in (create_flow._options_schema({}), options_flow._schema(settings)):
         # The manager converts the whole schema; ValueError here is the 500.
-        voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+        probatio.to_field_list(schema, custom_serializer=cv.custom_serializer)
