@@ -136,6 +136,45 @@ issue-sync:
     - |
       # Pull open GitHub issues into GitLab as triage placeholders.
       # Dedup: skip if an issue titled "[gh-N] ..." already exists.
+      # Relay GitLab notes that start with "public:" to the GitHub issue as
+      # comments ($1 = GitHub issue number, $2 = GitLab placeholder iid).
+      # Stateless dedup: each relayed comment carries an invisible
+      # gl-note-<id> marker; notes whose marker is already on GitHub are
+      # skipped. Disclosure rule: only the note text after the prefix is
+      # relayed - no GitLab URLs, hostnames, or topology.
+      relay_public_notes() {
+        GH_NUM="$1"; GL_IID="$2"
+        GL_NOTES=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues/${GL_IID}/notes?sort=desc&per_page=50") \
+          || { echo "gh-${GH_NUM}: FAILED to relay (cannot fetch GitLab notes)"; return 0; }
+        GH_COMMENTS=$(curl -sf -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+          "https://api.github.com/repos/keyita/giromilano/issues/${GH_NUM}/comments?per_page=100") \
+          || { echo "gh-${GH_NUM}: FAILED to relay (cannot fetch GitHub comments)"; return 0; }
+        echo "${GL_NOTES}" \
+          | jq -c '.[] | select(.body | test("^\\s*public:";"i"))' \
+          | while read -r note; do
+            NID=$(echo "${note}" | jq -r '.id')
+            TEXT=$(echo "${note}" | jq -r '.body | sub("^\\s*public:\\s*"; ""; "i")')
+            if echo "${GH_COMMENTS}" | jq -r '.[].body // ""' \
+              | grep -q "gl-note-${NID} -->"; then
+              echo "gh-${GH_NUM}: note ${NID} already relayed"
+              continue
+            fi
+            PAYLOAD=$(jq -n --arg text "${TEXT}" --arg marker "gl-note-${NID}" \
+              '{body: ("<!-- " + $marker + " -->\n\n" + $text)}')
+            RESP=$(curl -s -X POST \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
+              -d "${PAYLOAD}" \
+              "https://api.github.com/repos/keyita/giromilano/issues/${GH_NUM}/comments")
+            if echo "${RESP}" | jq -e '.id' > /dev/null; then
+              echo "gh-${GH_NUM}: relayed note ${NID}"
+            else
+              echo "gh-${GH_NUM}: FAILED to relay note ${NID}"
+              echo "${RESP}"
+            fi
+          done
+      }
       GH_ISSUES=$(curl -sf -H "Authorization: Bearer ${GITHUB_RELEASE_PAT}" \
         "https://api.github.com/repos/keyita/giromilano/issues?state=open&per_page=50" \
         | jq '[.[] | select(.pull_request == null)]')
@@ -145,14 +184,22 @@ issue-sync:
         BODY=$(echo "$issue" | jq -r '.body // ""')
         URL=$(echo "$issue" | jq -r '.html_url')
         AUTHOR=$(echo "$issue" | jq -r '.user.login')
-        ALREADY=$(curl -sf --get "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" \
+        GL_SEARCH=$(curl -sf --get "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" \
           --data-urlencode "search=[gh-${NUM}]" \
-          -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" | jq 'length')
+          -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}")
+        ALREADY=$(echo "${GL_SEARCH}" | jq 'length')
         if [ "${ALREADY}" -gt 0 ]; then
           echo "gh-${NUM}: already imported"
+          relay_public_notes "${NUM}" "$(echo "${GL_SEARCH}" | jq -r 'first(.[] | .iid)')"
           continue
         fi
-        printf -v DESC 'Imported from GitHub: %s\n\nAuthor: %s\n\n---\n\n%s' "${URL}" "${AUTHOR}" "${BODY}"
+        DESC="Imported from GitHub: ${URL}
+
+      Author: ${AUTHOR}
+
+      ---
+
+      ${BODY}"
         curl -sf -X POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" \
           -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
           --data-urlencode "title=[gh-${NUM}] ${TITLE}" \
@@ -182,6 +229,7 @@ issue-sync:
           echo "gh-${NUM}: already closed on GitHub"
           continue
         fi
+        relay_public_notes "${NUM}" "${IID}"
         SUMMARY=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_ISSUE_TOKEN}" \
           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues/${IID}/notes?sort=desc&per_page=20" \
           | jq -r 'first(.[] | select(.body | test("^\\s*summary:"; "i")) | .body | sub("^\\s*summary:\\s*"; ""; "i")) // ""')
