@@ -174,9 +174,7 @@ httpcore==1.0.9
 httpcore2==2.14.0
     # via httpx2
 httpx==0.28.1
-    # via
-    #   -r requirements.test.txt
-    #   respx
+    # via respx
 httpx2==2.14.0
     # via homeassistant
 hyperframe==6.1.0

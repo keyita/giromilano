@@ -1,7 +1,8 @@
 # From our manifest.json for our custom component
-# httpx is component-owned: HA 2026.12 ships no httpx at all (its client stack moved to httpx2),
-# so nothing upstream holds this pin anymore; drift vs PyPI httpx latest is by design
-httpx==0.28.1
+# The client stack is httpx2, supplied by homeassistant itself (HA 2026.11+ pins
+# httpx2==2.14.0 and installs the httpx->httpx2 aliases from homeassistant/__init__.py).
+# HA installs httpx2 without extras, so h2 and brotli are OUR pins carrying HTTP/2
+# and brotli support for the component's HTTP/2 calls
 h2>=4.3.0,<5
 brotli>=1.2.1,<2
 
@@ -15,3 +16,10 @@ pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0
 pytest-homeassistant==2026.12.2
+
+# Real httpx is NOT ours and must NOT be pinned here: it lands in the lock only
+# because respx 0.23.1 Requires-Dist httpx>=0.25.0, so its via-list stays
+# respx-only. First-party code imports httpx2 exclusively; the httpx2_bootstrap
+# -p plugin (setup.cfg addopts) installs HA's alias before any pytest11
+# entry-point plugin loads, so respx's eager `import httpx` resolves to httpx2
+# and the real package is never imported first.

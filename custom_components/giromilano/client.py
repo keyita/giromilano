@@ -15,7 +15,7 @@ import logging
 from typing import Any
 from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from .const import REQUEST_TIMEOUT
 
@@ -48,17 +48,17 @@ class GiromilanoClient:
     def __init__(
         self,
         cookie_token: str | None = None,
-        client: httpx.AsyncClient | None = None,
+        client: httpx2.AsyncClient | None = None,
     ) -> None:
         """Store the optional fallback cookie and optional prebuilt client."""
         self.cookie_token = cookie_token
         self._client = client
 
     @property
-    def client(self) -> httpx.AsyncClient:
+    def client(self) -> httpx2.AsyncClient:
         """Return the HTTP/2 client, creating one lazily on first use."""
         if self._client is None:
-            self._client = httpx.AsyncClient(http2=True, timeout=REQUEST_TIMEOUT)
+            self._client = httpx2.AsyncClient(http2=True, timeout=REQUEST_TIMEOUT)
         return self._client
 
     def _headers(self) -> dict[str, str]:
@@ -80,7 +80,7 @@ class GiromilanoClient:
                 return None
             resp.raise_for_status()
             return resp.json()
-        except httpx.HTTPError as err:
+        except httpx2.HTTPError as err:
             raise CannotConnect(f"Error requesting {url}: {err}") from err
 
     async def async_close(self) -> None:
