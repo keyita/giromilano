@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 from freezegun import freeze_time
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
     mock_restore_cache,

@@ -1,16 +1,17 @@
 # From our manifest.json for our custom component
-# httpx stays on HA's pin: HA 2026.10.4 still pins httpx==0.28.1, drift vs PyPI 0.29.0 is by design
+# httpx is component-owned: HA 2026.12 ships no httpx at all (its client stack moved to httpx2),
+# so nothing upstream holds this pin anymore; drift vs PyPI httpx latest is by design
 httpx==0.28.1
 h2>=4.3.0,<5
 brotli>=1.2.1,<2
 
-# Strictly for tests (versions matching pytest-homeassistant-custom-component 0.13.375 / HA 2026.10.4;
-# pytest, pytest-asyncio and coverage carry the harness's exact pins - PyPI-latest conflicts are
-# resolved in the harness's favor)
+# Strictly for tests (versions matching the official pytest-homeassistant plugin 2026.12.2 / HA 2026.12.2;
+# pytest and pytest-asyncio carry the plugin's exact pins - PyPI-latest conflicts are
+# resolved in the plugin's favor)
 # plus bandit, pinned independently for static security scanning
 bandit==1.9.4
 coverage==7.16.2
-pytest==9.0.3
-pytest-asyncio==1.4.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
 pytest-cov==7.1.0
-pytest-homeassistant-custom-component==0.13.375
+pytest-homeassistant==2026.12.2
