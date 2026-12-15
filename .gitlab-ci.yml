@@ -51,6 +51,13 @@ pytest:
       fi
       pip install -r requirements.test.txt
       pytest
+      # HA loads custom components as top-level modules, so coverage's XML
+      # reporter derives filenames from module __name__ and emits
+      # "giromilano/..." - while Sonar indexes the files at their project-root
+      # paths ("custom_components/giromilano/...") and has no path aliasing.
+      # Without this rewrite the scanner parses the report but matches no
+      # file, so the gate reports 0% coverage.
+      sed -i 's|filename="giromilano/|filename="custom_components/giromilano/|g' coverage.xml
   # coverage.xml feeds the sonarqube job (its needs below pulls this
   # artifact); expire_in bounds storage on branch pipelines where sonarqube
   # is skipped.
