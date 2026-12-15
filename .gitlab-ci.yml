@@ -58,6 +58,16 @@ pytest:
       # Without this rewrite the scanner parses the report but matches no
       # file, so the gate reports 0% coverage.
       sed -i 's|filename="giromilano/|filename="custom_components/giromilano/|g' coverage.xml
+      # The Cobertura sensor resolves class paths against the report's
+      # <source> element whenever it names a valid absolute directory.
+      # pytest-cov sets it to <root>/custom_components, so the rewritten
+      # filenames resolve as custom_components/custom_components/... and the
+      # sensor discards everything ("Cannot resolve 9 file paths", pipeline
+      # 529). Point the source root at the project dir: project dir +
+      # custom_components/giromilano/... both exists and matches the index.
+      # Proven on a throwaway-key scan: with this rewrite all 9 files import
+      # coverage; without it all 9 are discarded.
+      sed -i "s|<source>.*</source>|<source>${CI_PROJECT_DIR}</source>|" coverage.xml
   # coverage.xml feeds the sonarqube job (its needs below pulls this
   # artifact); expire_in bounds storage on branch pipelines where sonarqube
   # is skipped.
