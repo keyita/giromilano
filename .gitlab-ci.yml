@@ -51,6 +51,13 @@ pytest:
       fi
       pip install -r requirements.test.txt
       pytest
+  # coverage.xml feeds the sonarqube job (its needs below pulls this
+  # artifact); expire_in bounds storage on branch pipelines where sonarqube
+  # is skipped.
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - coverage.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
@@ -67,6 +74,9 @@ sonarqube:
     GIT_DEPTH: 0
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $SONAR_TOKEN'
+  # Same-stage dependency: orders this job after pytest and pulls its
+  # coverage.xml artifact into this workspace for the scanner.
+  needs: [pytest]
   script:
     - |
       sonar-scanner \
@@ -75,7 +85,9 @@ sonarqube:
         -Dsonar.projectKey=giromilano \
         -Dsonar.projectName=giromilano \
         -Dsonar.qualitygate.wait=true \
-        -Dsonar.exclusions='**/.claude/**,**/.acds/**'
+        -Dsonar.exclusions='**/.claude/**,**/.acds/**' \
+        -Dsonar.coverage.exclusions='**/httpx2_bootstrap.py' \
+        -Dsonar.python.coverage.reportPaths=coverage.xml
 
 gitleaks:
   stage: test
