@@ -51,19 +51,21 @@ pytest:
       fi
       pip install -r requirements.test.txt
       pytest
-      # HA loads custom components as top-level modules, so coverage's XML
-      # reporter derives filenames from module __name__ and emits
-      # "giromilano/..." - while Sonar indexes the files at their project-root
-      # paths ("custom_components/giromilano/...") and has no path aliasing.
-      # Without this rewrite the scanner parses the report but matches no
-      # file, so the gate reports 0% coverage.
-      sed -i 's|filename="giromilano/|filename="custom_components/giromilano/|g' coverage.xml
+      # coverage.py's Cobertura reporter credits hits on statement-start
+      # lines only, but Sonar's analyzer counts every executable line, so
+      # the same data graded per line deflated badly (pipeline 532: 687
+      # covered of 1748 executable lines = 39.3% against a real statement
+      # coverage of 95.95%, red gate). Re-grade the .coverage data at line
+      # granularity; filenames are emitted project-root-relative
+      # (custom_components/giromilano/...), so they match the scanner index
+      # directly and no filename rewrite is needed.
+      python scripts/coverage_cobertura.py
       # The Cobertura sensor resolves class paths against the report's
       # <source> element whenever it names a valid absolute directory.
-      # pytest-cov sets it to <root>/custom_components, so the rewritten
-      # filenames resolve as custom_components/custom_components/... and the
-      # sensor discards everything ("Cannot resolve 9 file paths", pipeline
-      # 529). Point the source root at the project dir: project dir +
+      # A source root of custom_components would resolve the filenames as
+      # custom_components/custom_components/... and the sensor discards
+      # everything ("Cannot resolve 9 file paths", pipeline 529). Point the
+      # source root at the project dir: project dir +
       # custom_components/giromilano/... both exists and matches the index.
       # Proven on a throwaway-key scan: with this rewrite all 9 files import
       # coverage; without it all 9 are discarded.
