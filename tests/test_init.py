@@ -3,9 +3,9 @@
 from datetime import datetime, time, timedelta
 from unittest.mock import AsyncMock, patch
 
-import httpx
+import httpx2
 from freezegun import freeze_time
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
     mock_restore_cache,
@@ -178,8 +178,8 @@ async def test_unload_closes_the_http_client(hass):
         await hass.async_block_till_done()
 
     client = entry.runtime_data.client
-    client._client = httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={}))
+    client._client = httpx2.AsyncClient(
+        transport=httpx2.MockTransport(lambda request: httpx2.Response(200, json={}))
     )
     assert client._client is not None
 

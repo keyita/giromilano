@@ -1,6 +1,6 @@
 """Unit tests for the GiromilanoClient transport and mapping logic."""
 
-import httpx
+import httpx2
 import pytest
 
 from custom_components.giromilano.client import (
@@ -55,19 +55,19 @@ STOP_DATA_RESPONSE = {
 
 def make_client(cookie=None, handler=None):
     """A client on a mock transport; every request is captured on .captured."""
-    captured: list[httpx.Request] = []
+    captured: list[httpx2.Request] = []
 
-    def default_handler(request: httpx.Request) -> httpx.Response:
+    def default_handler(request: httpx2.Request) -> httpx2.Response:
         if "/tpl/stops/search/" in request.url.path:
-            return httpx.Response(200, json=STOP_SEARCH_RESPONSE)
-        return httpx.Response(200, json=STOP_DATA_RESPONSE)
+            return httpx2.Response(200, json=STOP_SEARCH_RESPONSE)
+        return httpx2.Response(200, json=STOP_DATA_RESPONSE)
 
-    def wrapper(request: httpx.Request) -> httpx.Response:
+    def wrapper(request: httpx2.Request) -> httpx2.Response:
         captured.append(request)
         return (handler or default_handler)(request)
 
     client = GiromilanoClient(
-        cookie, httpx.AsyncClient(transport=httpx.MockTransport(wrapper))
+        cookie, httpx2.AsyncClient(transport=httpx2.MockTransport(wrapper))
     )
     client.captured = captured
     return client
@@ -129,7 +129,7 @@ async def test_headers_look_like_a_browser_and_cookie_is_optional():
 
 async def test_search_404_means_no_results():
     """The search endpoint answers 404 for no matches: not an error."""
-    client = make_client(handler=lambda request: httpx.Response(404, text="Not Found"))
+    client = make_client(handler=lambda request: httpx2.Response(404, text="Not Found"))
     assert await client.search_stops("nowhere") == []
     await client.async_close()
 
@@ -159,7 +159,7 @@ async def test_get_stop_data_maps_fields():
 
 async def test_http_error_status_maps_to_cannot_connect():
     """A blocked/failed HTTP status surfaces as CannotConnect."""
-    client = make_client(handler=lambda request: httpx.Response(403, text="Denied"))
+    client = make_client(handler=lambda request: httpx2.Response(403, text="Denied"))
     with pytest.raises(CannotConnect):
         await client.get_stop_data("10989")
     await client.async_close()
@@ -168,8 +168,8 @@ async def test_http_error_status_maps_to_cannot_connect():
 async def test_transport_error_maps_to_cannot_connect():
     """Network-level failures surface as CannotConnect."""
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("boom")
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("boom")
 
     client = make_client(handler=handler)
     with pytest.raises(CannotConnect):
@@ -180,8 +180,8 @@ async def test_transport_error_maps_to_cannot_connect():
 async def test_timeout_maps_to_cannot_connect():
     """Timeouts surface as CannotConnect."""
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("too slow")
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("too slow")
 
     client = make_client(handler=handler)
     with pytest.raises(CannotConnect):

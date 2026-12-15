@@ -75,9 +75,12 @@ async def _create_zone(
     longitude: float,
 ) -> None:
     """Create the zone through the zone component's storage collection."""
-    from homeassistant.components.zone import DATA_ZONE_STORAGE_COLLECTION
+    from homeassistant.components.zone import DATA_ZONE
 
-    collection = hass.data[DATA_ZONE_STORAGE_COLLECTION]
+    # No public create API exists (zone.__all__ exports query helpers only);
+    # hass.data[DATA_ZONE].storage_collection is the same persistence path
+    # the zone UI uses. Private-key coupling: re-check on HA upgrades.
+    collection = hass.data[DATA_ZONE].storage_collection
     await collection.async_create_item(
         {
             "name": zone_name,

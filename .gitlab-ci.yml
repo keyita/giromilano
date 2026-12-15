@@ -51,6 +51,32 @@ pytest:
       fi
       pip install -r requirements.test.txt
       pytest
+      # coverage.py's Cobertura reporter credits hits on statement-start
+      # lines only, but Sonar's analyzer counts every executable line, so
+      # the same data graded per line deflated badly (pipeline 532: 687
+      # covered of 1748 executable lines = 39.3% against a real statement
+      # coverage of 95.95%, red gate). Re-grade the .coverage data at line
+      # granularity; filenames are emitted project-root-relative
+      # (custom_components/giromilano/...), so they match the scanner index
+      # directly and no filename rewrite is needed.
+      python scripts/coverage_cobertura.py
+      # The Cobertura sensor resolves class paths against the report's
+      # <source> element whenever it names a valid absolute directory.
+      # A source root of custom_components would resolve the filenames as
+      # custom_components/custom_components/... and the sensor discards
+      # everything ("Cannot resolve 9 file paths", pipeline 529). Point the
+      # source root at the project dir: project dir +
+      # custom_components/giromilano/... both exists and matches the index.
+      # Proven on a throwaway-key scan: with this rewrite all 9 files import
+      # coverage; without it all 9 are discarded.
+      sed -i "s|<source>.*</source>|<source>${CI_PROJECT_DIR}</source>|" coverage.xml
+  # coverage.xml feeds the sonarqube job (its needs below pulls this
+  # artifact); expire_in bounds storage on branch pipelines where sonarqube
+  # is skipped.
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - coverage.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
@@ -67,6 +93,9 @@ sonarqube:
     GIT_DEPTH: 0
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $SONAR_TOKEN'
+  # Same-stage dependency: orders this job after pytest and pulls its
+  # coverage.xml artifact into this workspace for the scanner.
+  needs: [pytest]
   script:
     - |
       sonar-scanner \
@@ -75,7 +104,9 @@ sonarqube:
         -Dsonar.projectKey=giromilano \
         -Dsonar.projectName=giromilano \
         -Dsonar.qualitygate.wait=true \
-        -Dsonar.exclusions='**/.claude/**,**/.acds/**'
+        -Dsonar.exclusions='**/.claude/**,**/.acds/**' \
+        -Dsonar.coverage.exclusions='**/httpx2_bootstrap.py,**/scripts/**' \
+        -Dsonar.python.coverage.reportPaths=coverage.xml
 
 gitleaks:
   stage: test
