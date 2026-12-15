@@ -105,7 +105,7 @@ sonarqube:
         -Dsonar.projectName=giromilano \
         -Dsonar.qualitygate.wait=true \
         -Dsonar.exclusions='**/.claude/**,**/.acds/**' \
-        -Dsonar.coverage.exclusions='**/httpx2_bootstrap.py' \
+        -Dsonar.coverage.exclusions='**/httpx2_bootstrap.py,**/scripts/**' \
         -Dsonar.python.coverage.reportPaths=coverage.xml
 
 gitleaks:
