@@ -6,16 +6,16 @@
 h2>=4.3.0,<5
 brotli>=1.2.1,<2
 
-# Strictly for tests (versions matching the official pytest-homeassistant plugin 2026.12.2 / HA 2026.12.2;
+# Strictly for tests (versions matching the official pytest-homeassistant plugin 2026.12.3 / HA 2026.12.3;
 # pytest and pytest-asyncio carry the plugin's exact pins - PyPI-latest conflicts are
 # resolved in the plugin's favor)
 # plus bandit, pinned independently for static security scanning
 bandit==1.9.4
-coverage==7.16.2
+coverage==7.18.0
 pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0
-pytest-homeassistant==2026.12.2
+pytest-homeassistant==2026.12.3
 
 # Real httpx is NOT ours and must NOT be pinned here: it lands in the lock only
 # because respx 0.23.1 Requires-Dist httpx>=0.25.0, so its via-list stays
